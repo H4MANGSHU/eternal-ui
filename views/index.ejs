@@ -34,7 +34,7 @@ function fastCard(p, i, ranked) {
   const img2 = im[1] ? '<img class="c-alt" src="' + esc(im[1]) + '" alt="" width="800" height="1000" loading="lazy" decoding="async">' : '';
   const vNav = im.length > 1 ? '<button class="c-vbtn prev" type="button" data-cview="-1" aria-label="Previous view">‹</button><button class="c-vbtn next" type="button" data-cview="1" aria-label="Next view">›</button>' : '';
   const rat = p.rating ? ' · ★' + Number(p.rating).toFixed(1) : '';
-  const usdStr = p.price_usd ? '<span class="pr-usd">$' + Number(p.price_usd).toFixed(0) + '</span>' : '';
+  const usdStr = p.price_inr ? '<span class="pr-usd">' + usd(p.price_inr) + '</span>' : '';
   return '<article class="card" data-reveal data-i="' + ((i || 0) % 4) + '"><div class="ph" data-card-imgs="' + esc(JSON.stringify(im)) + '" data-card-idx="0"><a href="/product/' + esc(p.slug) + '" aria-label="' + esc(p.brand + ' ' + p.name) + '"><img class="c-main" src="' + esc(im[0]) + '" alt="' + esc(p.brand + ' ' + p.name) + '" width="800" height="1000" ' + ((i || 0) < 4 ? 'fetchpriority="high"' : 'loading="lazy"') + ' decoding="async">' + img2 + '</a>' + vNav + tag + wishBtn + rk + addBtn + '</div><a class="meta" href="/product/' + esc(p.slug) + '"><div class="meta-l"><span class="nm">' + esc(p.name) + '</span><span class="brand">' + esc(p.brand) + rat + '</span></div><div class="meta-p"><span class="pr">' + inr(p.price_inr) + '</span>' + usdStr + '</div></a></article>';
 }
 %>

@@ -18,7 +18,21 @@ const stub = http.createServer((req, res) => {
   if (u === '/api/product/p-1') return j(200, { ctx: ctx(), p: P(1), related: [P(2)] });
   if (u.startsWith('/api/product/')) return j(404, { error: 'Not found' });
   if (u === '/api/wishlist') return j(200, { ctx: ctx(), items: [], count: 0, ids: [] });
-  if (u === '/api/cart') return j(200, { ctx: ctx(), items: [], totals: { subtotal: 0, discount: 0, shipping: 0, total: 0, coupon: null, count: 0 }, free: 999 });
+  if (u === '/api/cart') return j(200, { ctx: ctx(), items: [], totals: { subtotal: 0, discount: 0, shipping: 0, total: 0, coupon: null, count: 0 }, free: 499 });
+  if (u === '/api/orders/EH-TRACK1' && /as=user/.test(req.headers.cookie || '')) {
+    const trk = {
+      partner: 'Blue Dart Express', forwardId: 'EH0011223344', shipmentId: 'AWB12345678901',
+      totalDays: 12, dispatchDays: 1, originHub: 'Bhandup West Mumbai Hub (400078)', destinationCity: 'Guwahati',
+      expectedDelivery: new Date(Date.now() + 12 * 864e5).toISOString(), headline: 'Dispatched from Mumbai hub',
+      stages: Array.from({ length: 6 }, (_, idx) => ({ step: idx + 1, label: 'Stage ' + (idx + 1), note: 'Checkpoint ' + (idx + 1), date: new Date(Date.now() + idx * 864e5).toISOString(), done: idx <= 1, current: idx === 1 })),
+    };
+    return j(200, {
+      ctx: ctx({ user: { id: 'u1', email: 'himangshugoswami112@gmail.com', name: 'Himangshu', role: 'customer' } }),
+      o: { order_no: 'EH-TRACK1', status: 'processing', subtotal: 299, discount: 50, flat_discount: 50, coupon_discount: 0, shipping: 49, total: 298, created_at: new Date().toISOString(), paid_at: new Date().toISOString(), payment_provider: 'razorpay', geo_verified: true, ship_to: { name: 'Himangshu', line1: 'GS Road', city: 'Guwahati', state: 'Assam', pin: '781001', phone: '9876543210' } },
+      items: [{ product_id: 1, slug: 'p-1', name: 'Piece 1', brand: 'Maison', price_inr: 299, qty: 1 }],
+      tracking: trk, earnedCoupon: null, customerOrderCount: 1,
+    });
+  }
   if (u === '/api/checkout' || u === '/api/orders' || u.startsWith('/api/orders/')) return j(401, { error: 'Please sign in' });
   if (u === '/api/echo') { res.writeHead(302, { location: '/orders/EH-1', 'set-cookie': ['rs.sid=abc; Path=/; HttpOnly'] }); return res.end(); }
   if (u === '/media/p/1/1.svg') { res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=31536000, immutable' }); return res.end('<svg xmlns="http://www.w3.org/2000/svg"/>'); }
@@ -30,7 +44,17 @@ const stub = http.createServer((req, res) => {
   const app = require('../src/server.js'); const srv = app.listen(PORT);
   const get = (p, o = {}) => fetch(`http://localhost:${PORT}${p}`, { redirect: 'manual', ...o });
   try {
-    for (const p of ['/', '/shop', '/shop?cat=Footwear&sort=price_asc', '/product/p-1', '/saved', '/cart', '/login']) { const r = await get(p); ok(`GET ${p} → 200`, r.status === 200 && /<html/.test(await r.text())); }
+    for (const p of ['/', '/shop', '/shop?cat=Footwear&sort=price_asc', '/product/p-1', '/saved', '/cart', '/login', '/policies']) { const r = await get(p); ok(`GET ${p} → 200`, r.status === 200 && /<html/.test(await r.text())); }
+    const polHtml = await (await get('/policies')).text();
+    ok('policies & footer expose Mumbai office, GSTIN, CIN & Flat ₹49 shipping above ₹499 rule',
+      /24CYDPH8967Q3ZH/.test(polHtml) && /U52100MH2019PTC123456/.test(polHtml) && /402, Sunrise Industrial Estate/.test(polHtml)
+      && /Flat ₹49/.test(polHtml) && /Free cancellation/.test(polHtml));
+    const pdpHtml = await (await get('/product/p-1')).text();
+    ok('product page converts ₹299 to exact USD ($3.23 @ 92.5) instead of inflated static price_usd', pdpHtml.includes('$3.23') && !pdpHtml.includes('$30.00'));
+    const trkRes = await get('/orders/EH-TRACK1', { headers: { cookie: 'as=user' } });
+    const trkHtml = await trkRes.text();
+    ok('order tracking page /orders/:no renders live AWB, 12-day window, Flat ₹49 shipping & USD toggle',
+      trkRes.status === 200 && /EH-TRACK1/.test(trkHtml) && /AWB12345678901/.test(trkHtml) && /12 days/.test(trkHtml) && trkHtml.includes('$3.23'));
     const home = await get('/'); const html = await home.text();
     ok('home renders stub products with local 3D shoe runtime and without Archive or Trial section', /Piece 1/.test(html) && /Style/.test(html) && !/From the archive/i.test(html) && !/href="\/lookbook"/.test(html) && !/id="trial-studio"/i.test(html) && !/href="\/trial"/.test(html) && !/studio3d\.js/i.test(html) && /shoe-float3d\.js/.test(html) && /\/js\/three\.min\.js/.test(html));
     ok('removed /trial and /lookbook routes return 404', (await get('/trial')).status === 404 && (await get('/lookbook')).status === 404);

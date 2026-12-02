@@ -70,7 +70,7 @@
         <% items.forEach(function (it) { %>
         <div class="rcpt-kv">
           <span class="rcpt-iname"><%= it.name %> <small>x<%= it.qty %></small></span><b>:</b>
-          <strong data-inr="<%= inr(it.price_inr * it.qty) %>" data-usd="<%= usd(it.price_inr * it.qty, (Number(it.price_usd) || 0) * it.qty) %>"><%= inr(it.price_inr * it.qty) %></strong>
+          <strong data-inr="<%= inr(it.price_inr * it.qty) %>" data-usd="<%= usd(it.price_inr * it.qty) %>"><%= inr(it.price_inr * it.qty) %></strong>
         </div>
         <% }) %>
         <% if (flatOff > 0) { %>
@@ -155,7 +155,7 @@
           <span>Qty: <%= it.qty %></span>
         </div>
       </div>
-      <div class="trk-item-price" data-inr="<%= inr(it.price_inr * it.qty) %>" data-usd="<%= usd(it.price_inr * it.qty, (Number(it.price_usd) || 0) * it.qty) %>">
+      <div class="trk-item-price" data-inr="<%= inr(it.price_inr * it.qty) %>" data-usd="<%= usd(it.price_inr * it.qty) %>">
         <%= inr(it.price_inr * it.qty) %>
       </div>
     </article>
@@ -198,6 +198,7 @@
       <p><%= o.payment_provider === 'razorpay' ? 'Prepaid · Razorpay' : o.payment_provider === 'stripe' ? 'Prepaid · Stripe' : 'Prepaid' %></p>
       <p class="muted">Ordered: <%= fd(o.created_at) %></p>
       <% if (tracking) { %><p class="muted">Forward ID: <%= tracking.forwardId %></p><% } %>
+      <p class="muted fs12 mt-xs"><a class="link" href="/policies">Free cancellation before dispatch</a></p>
     </div>
   </div>
 </div>

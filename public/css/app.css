@@ -312,6 +312,15 @@ select.field{background-image:linear-gradient(45deg,transparent 50%,var(--ink) 5
 .ftr li a:hover::after{transform:scaleX(1);transform-origin:left}
 .ftr .big{width:calc(100% - 2*var(--pad));margin:clamp(14px,2.4vw,28px) var(--pad) 0;height:auto;fill:var(--white);font-family:var(--sans);font-weight:900;font-stretch:74%;font-size:190px;display:block}
 .legal{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 0 22px;border-top:1px solid var(--line-d);font:400 10.5px/1.5 var(--mono);color:#8c8c88;letter-spacing:.04em}
+.ftr-corp{display:flex;flex-wrap:wrap;gap:8px 20px;padding:14px 0 12px;border-top:1px solid var(--line-d);font:400 11px/1.5 var(--mono);color:#b2b1ac;letter-spacing:.02em}
+.pol-page{padding-bottom:64px}
+.pol-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:26px}
+.pol-card{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:24px 26px}
+.pol-card h2{font:800 18px/1.2 var(--sans);margin:6px 0 14px;letter-spacing:.02em}
+.pol-list{margin:0;padding-left:18px;display:grid;gap:10px;font:400 13.5px/1.6 var(--sans);color:var(--ink2)}
+.pol-corp{margin-top:20px;display:grid;gap:8px;font:400 13.5px/1.6 var(--sans);color:var(--ink2)}
+.pol-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+@media (max-width:780px){.pol-grid{grid-template-columns:1fr}}
 
 .w36{max-width:36ch}.w52{max-width:52ch}
 .mt-s{margin-top:14px}.mt-m{margin-top:22px}.mt-l{margin-top:48px}

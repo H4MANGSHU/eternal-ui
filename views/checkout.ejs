@@ -49,7 +49,7 @@
       <div class="full chk-sect">
         <h2 class="fh">Delivery</h2>
         <div class="chk-opt">
-          <div><b>Tracked Express Delivery</b><span>Arrives in 8–14+ days with live Flipkart/Amazon-style tracking</span></div>
+          <div><b>Tracked Pan-India Delivery</b><span>Flat ₹49 (Free above ₹499) · Dispatched within 24h Mon–Sat (no Sun/holiday dispatch) · 7–10 working days (9–15d live tracking)</span></div>
           <b><%= t.shipping ? inr(t.shipping) : 'Free' %></b>
         </div>
       </div>
@@ -68,7 +68,7 @@
           <% } %>
         </div>
       </div>
-      <p class="notice full policy"><b>Location &amp; rewards:</b> Your shipping address is verified via Geoapify before payment. After placing your order, you earn a random Savana reward coupon (up to ₹50 off).</p>
+      <p class="notice full policy"><b>Serviceability, Dispatch &amp; Cancellation:</b> PIN code serviceability is verified at checkout before payment (unserviceable PINs cannot place orders). Free cancellation &amp; address updates any time before dispatch; after dispatch, returns &amp; ₹99 RTO freight on 3 failed attempts apply. <a class="link" href="/policies">Shipping &amp; Cancellation Policy</a>.</p>
       <button class="btn block full" type="submit"<%= payReady ? '' : ' disabled' %>>Pay online · <%= inr(t.total) %></button>
     </form>
 

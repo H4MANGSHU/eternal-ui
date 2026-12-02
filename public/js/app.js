@@ -911,7 +911,7 @@
       throw new Error('Could not start payment. Please try again.');
     }).catch(function (er) {
       hideLoading();
-      if (er.data && er.data.field === 'geo') setGeoStatus('err', er.message);
+      if (er.data && (er.data.field === 'geo' || er.data.field === 'pin')) setGeoStatus('err', er.message);
       toast(er.message, { error: true });
       resetBtn();
     });

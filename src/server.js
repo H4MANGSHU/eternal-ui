@@ -117,8 +117,9 @@ app.get('/manifest.webmanifest', (req, res) => res.type('application/manifest+js
 }));
 
 // ---- pages ----
+const USD_INR_RATE = 92.5;
 const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
-const usd = (n, rawUsd) => '$' + (Number(rawUsd) > 0 ? Number(rawUsd).toFixed(2) : (Number(n || 0) / 84).toFixed(2));
+const usd = (n) => '$' + (Number(n || 0) / USD_INR_RATE).toFixed(2);
 const CATS = [
   'Shoes', 'Skincare', 'Glasses & sunglasses', 'Shirts',
   'Belts', 'Outfits', 'Accessories', 'Pants',
@@ -199,7 +200,11 @@ app.get('/cart', wrap(async (req, res) => {
   ]);
   if (!d) return;
   const coupons = (cRes && cRes.status === 200 && cRes.json && cRes.json.coupons) ? cRes.json.coupons : [];
-  view(res, 'cart', d.ctx, { title: 'Shopping Bag — EternalHouse', items: d.items, t: d.totals, FREE: d.free, coupons });
+  view(res, 'cart', d.ctx, { title: 'Shopping Bag — EternalHouse', items: d.items, t: d.totals, FREE: d.free || 499, coupons });
+}));
+app.get('/policies', wrap(async (req, res) => {
+  const d = await load(req, res, '/api/me'); if (!d) return;
+  view(res, 'policies', d.ctx, { title: 'Shipping & Cancellation Policy — EternalHouse' });
 }));
 app.get('/checkout', wrap(async (req, res) => {
   const d = await load(req, res, '/api/checkout', { auth: true }); if (!d) return;

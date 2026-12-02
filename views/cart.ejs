@@ -104,9 +104,9 @@
           <div class="ct-row disc"><span>COUPON (<%= t.coupon %> · <%= cpnPct %>% OFF)</span><span>− <%= inr(cpnOff) %></span></div>
           <% } %>
           <div class="ct-row"><span>DELIVERY</span><span><%= t.shipping ? inr(t.shipping) : 'Free' %></span></div>
-          <% const left = Math.max(0, FREE - (t.subtotal - t.discount)); %>
-          <progress class="fill" max="<%= FREE %>" value="<%= Math.min(FREE, t.subtotal - t.discount) %>"></progress>
-          <p class="muted fs12"><%= left ? inr(left) + ' more for free delivery' : 'Free delivery unlocked' %></p>
+          <% const afterDisc = Math.max(0, t.subtotal - t.discount); const freeLeft = afterDisc > FREE ? 0 : Math.max(1, (FREE + 1) - afterDisc); %>
+          <progress class="fill" max="<%= FREE %>" value="<%= Math.min(FREE, afterDisc) %>"></progress>
+          <p class="muted fs12"><%= freeLeft ? ('Add ' + inr(freeLeft) + ' more to unlock free delivery (free above ₹499)') : 'Free delivery unlocked (above ₹499)' %></p>
           <div class="ct-total"><span>TOTAL</span><b><%= inr(t.total) %></b></div>
           <p class="muted fs12 tr-usd">≈ <%= usd(t.total) %> USD</p>
         </div>

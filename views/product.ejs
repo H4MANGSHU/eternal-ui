@@ -22,7 +22,7 @@
       </div>
       <div class="ttl">
         <h1><%= p.name %></h1>
-        <p class="price"><%= inr(p.price_inr) %><span class="usd">≈ <%= usd(p.price_inr, p.price_usd) %> USD</span></p>
+        <p class="price"><%= inr(p.price_inr) %><span class="usd">≈ <%= usd(p.price_inr) %> USD</span></p>
       </div>
       <% if (p.description) { %><p class="desc"><%= p.description %></p><% } %>
       <% if (p.demand_signal) { %><p class="desc dim">★ <%= Number(p.rating || 4.8).toFixed(1) %> (<%= Number(p.review_count || 0).toLocaleString('en-US') %> reviews) · <%= Number(p.units_sold_est || 0).toLocaleString('en-US') %> sold · <%= Number(p.likes || 0).toLocaleString('en-US') %> likes</p><% } %>
@@ -56,7 +56,7 @@
           <% if (p.color) { %><div><dt>Colour</dt><dd><%= p.color %></dd></div><% } %>
           <% if (p.material && p.material !== p.source) { %><div><dt>Material</dt><dd><%= p.material %></dd></div><% } %>
         </dl></details>
-        <details><summary>Delivery, Flat ₹50 Off &amp; Coupons</summary><p class="notice">Every bag gets <b>flat ₹50 instant off</b>. Complete your order to earn a random Savana reward coupon (up to ₹50 off + calculated % off). Tracked delivery in <b>8–14+ days</b> to Geoapify-verified addresses.</p></details>
+        <details><summary>Shipping, Cancellation &amp; Coupons</summary><p class="notice">Flat <b>₹49 shipping</b> (free above ₹499). Dispatched within 24 hours Mon–Sat from Mumbai (no dispatch Sun/public holidays) to Geoapify-verified serviceable pin codes; delivered in <b>7–10 working days</b> (9–15 day tracking). Free cancellation any time before dispatch · <a class="link" href="/policies">Full Policy</a>.</p></details>
       </div>
     </div>
   </section>

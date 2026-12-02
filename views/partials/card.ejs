@@ -23,7 +23,7 @@
     </div>
     <div class="meta-p">
       <span class="pr"><%= inr(p.price_inr) %></span>
-      <% if (p.price_usd) { %><span class="pr-usd">$<%= Number(p.price_usd).toFixed(0) %></span><% } %>
+      <% if (p.price_inr) { %><span class="pr-usd"><%= usd(p.price_inr) %></span><% } %>
     </div>
   </a>
 </article>
