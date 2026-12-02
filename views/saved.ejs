@@ -1,0 +1,56 @@
+<%- include('partials/head', {nav: 'saved'}) %>
+<div class="crumbs-bar"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / <span>Saved Favorites</span></p></div></div>
+<section class="wrap saved-page">
+  <div class="page-h saved-head">
+    <div>
+      <span class="eyebrow">PERSONAL EDIT · ZARA / H&amp;M WISHLIST</span>
+      <h1>Saved Favorites <span class="cnt" id="saved-cnt"><%= (items || []).length %> pieces</span></h1>
+      <p class="muted fs12 mt-xs">Save pieces you love across any category or brand to review or move to your bag anytime (flat ₹50 instant off active).</p>
+    </div>
+    <div class="saved-actions">
+      <a class="btn tbl-btn" href="/shop">Continue Shopping →</a>
+    </div>
+  </div>
+
+  <% if (!(items || []).length) { %>
+    <div class="empty saved-empty" id="saved-empty">
+      <h2>No saved items yet</h2>
+      <p class="muted">Tap the heart icon on any piece across the store to save it here for later.</p>
+      <p class="mt-m"><a class="btn" href="/shop">Explore the collection <span class="arr">→</span></a></p>
+    </div>
+  <% } else { %>
+    <div class="grid saved-grid pt-m pb-l" id="saved-grid">
+      <% items.forEach(function (p, i) { %>
+      <article class="card saved-card in" data-i="<%= i % 4 %>" data-saved-card="<%= p.id %>">
+        <div class="ph">
+          <a href="/product/<%= p.slug %>" aria-label="<%= p.brand %> <%= p.name %>">
+            <img class="c-main" src="<%= p.image || ('/media/p/' + p.id + '/1.svg') %>" alt="<%= p.brand %> <%= p.name %>" width="800" height="1000" loading="lazy" decoding="async">
+          </a>
+          <button class="wish-btn is-liked" type="button" data-wish="<%= p.id %>" data-name="<%= p.name %>" aria-pressed="true" aria-label="Remove <%= p.name %> from saved">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 20.6s-7.4-4.7-9.6-9C.6 8 2.6 4.2 6.5 4.2c2.2 0 4.1 1.2 5.5 3.1 1.4-1.9 3.3-3.1 5.5-3.1 3.9 0 5.9 3.8 4.1 7.4-2.2 4.3-9.6 9-9.6 9z"/></svg>
+          </button>
+          <% if (p.stock < 1) { %><span class="tag low">Out of stock</span><% } else if (p.stock <= 5) { %><span class="tag low">Only <%= p.stock %> left</span><% } %>
+        </div>
+        <a class="meta" href="/product/<%= p.slug %>">
+          <div class="meta-l">
+            <span class="nm"><%= p.name %></span>
+            <span class="brand"><%= p.brand %><% if (p.rating) { %> · ★<%= Number(p.rating).toFixed(1) %><% } %></span>
+          </div>
+          <div class="meta-p">
+            <span class="pr"><%= inr(p.price_inr) %></span>
+            <% if (p.price_usd) { %><span class="pr-usd">$<%= Number(p.price_usd).toFixed(0) %></span><% } %>
+          </div>
+        </a>
+        <div class="saved-card-bar">
+          <% if (p.stock > 0) { %>
+            <button type="button" class="btn block saved-move-btn" data-move-bag="<%= p.id %>" data-name="<%= p.name %>">Move to Bag · −₹50</button>
+          <% } else { %>
+            <button type="button" class="btn ghost block" disabled>Out of Stock</button>
+          <% } %>
+        </div>
+      </article>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
+<%- include('partials/foot') %>

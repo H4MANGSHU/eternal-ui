@@ -1,0 +1,72 @@
+<%- include('partials/head', {nav: 'shop'}) %>
+<% const im = (p.images || []).slice(0, 4); const catLabel = CAT_LABEL[p.category] || p.category; const pLiked = typeof wishlistIds !== 'undefined' && Array.isArray(wishlistIds) && wishlistIds.map(Number).includes(Number(p.id)); %>
+<div class="crumbs-bar"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / <a href="/shop">Shop</a> / <a href="/shop?cat=<%= encodeURIComponent(p.category) %>"><%= catLabel %></a> / <span><%= p.brand %></span></p></div></div>
+<div class="wrap">
+  <section class="pdp">
+    <div class="gal">
+      <div class="stage" data-reveal="fade">
+        <img class="main" src="<%= im[0] %>" alt="<%= p.brand %> <%= p.name %>" width="800" height="1000" fetchpriority="high">
+        <img class="swap" src="<%= im[0] %>" alt="" width="800" height="1000">
+        <% if (p.video) { %><video class="pv" src="<%= p.video %>" controls loop muted playsinline hidden></video><% } %>
+        <% if (im.length + (p.video ? 1 : 0) > 1) { %><button class="gal-nav prev" type="button" data-gal="-1" aria-label="Previous image">←</button><button class="gal-nav next" type="button" data-gal="1" aria-label="Next image">→</button><% } %>
+      </div>
+      <div class="thumbs" role="tablist" aria-label="Product media" data-reveal="fade" data-i="1">
+        <% im.forEach(function(u, k){ %><button type="button" data-src="<%= u %>" data-alt="<%= p.brand %> <%= p.name %> — view <%= k+1 %>" aria-current="<%= k === 0 %>" aria-label="View <%= k+1 %>"><img src="<%= u %>" alt="" width="200" height="250" loading="lazy" decoding="async"></button><% }) %>
+        <% if (p.video) { %><button type="button" data-kind="video" aria-label="Play film" aria-current="false"><video src="<%= p.video %>" muted preload="metadata"></video></button><% } %>
+      </div>
+    </div>
+    <div class="info" data-reveal="right">
+      <div class="pdp-top">
+        <span class="stock <%= p.stock < 1 ? 'out' : p.stock <= 5 ? 'low' : '' %>" data-live-stock="<%= p.id %>"><%= p.stock < 1 ? 'Out of stock' : p.stock <= 5 ? 'Only ' + p.stock + ' left' : 'In stock' %></span>
+        <span class="eyebrow"><%= p.brand %> · <%= p.audience || p.gender %></span>
+      </div>
+      <div class="ttl">
+        <h1><%= p.name %></h1>
+        <p class="price"><%= inr(p.price_inr) %><span class="usd">≈ <%= usd(p.price_inr, p.price_usd) %> USD</span></p>
+      </div>
+      <% if (p.description) { %><p class="desc"><%= p.description %></p><% } %>
+      <% if (p.demand_signal) { %><p class="desc dim">★ <%= Number(p.rating || 4.8).toFixed(1) %> (<%= Number(p.review_count || 0).toLocaleString('en-US') %> reviews) · <%= Number(p.units_sold_est || 0).toLocaleString('en-US') %> sold · <%= Number(p.likes || 0).toLocaleString('en-US') %> likes</p><% } %>
+      <% if (im.length > 1) { %>
+      <div class="gal-nums" aria-label="Media index">
+        <% im.forEach(function(u, k){ %><button type="button" data-gal-idx="<%= k %>" aria-current="<%= k === 0 %>"><%= String(k + 1).padStart(2, '0') %></button><% }) %>
+      </div>
+      <% } %>
+      <div class="opts">
+        <% if (p.color) { %><div class="opt"><span class="ol">Color:</span><span class="ov"><%= p.color %></span></div><% } %>
+        <% const sizeList = p.sizes ? String(p.sizes).split(/[,|]+/).map(function (x) { return x.trim(); }).filter(Boolean) : []; %>
+        <% if (sizeList.length) { %><div class="opt"><span class="ol">Size:</span><div class="ov sizes"><% sizeList.forEach(function (z, idx) { %><button type="button" data-size aria-pressed="<%= idx === 0 %>"><%= z %></button><% }) %></div></div><% } %>
+        <% if (p.stock > 0) { %><div class="opt"><span class="ol">Qty:</span><div class="qty"><button type="button" data-step="-1" aria-label="Less">−</button><output id="qty" data-max="<%= Math.min(10, p.stock) %>">1</output><button type="button" data-step="1" aria-label="More">+</button></div></div><% } %>
+      </div>
+      <div class="buy">
+        <% if (p.stock > 0) { %>
+          <button class="btn ghost" type="button" data-add="<%= p.id %>" data-name="<%= p.name %>" data-useqty>Add to cart (Auto −₹50) <span class="arr">→</span></button>
+          <button class="btn" type="button" data-add="<%= p.id %>" data-name="<%= p.name %>" data-useqty data-buynow>Buy now <span class="arr">→</span></button>
+        <% } else { %><button class="btn block" disabled>Out of stock</button><% } %>
+        <button class="btn ghost wish-pdp-btn <%= pLiked ? 'is-liked' : '' %>" type="button" data-wish="<%= p.id %>" data-name="<%= p.name %>" aria-pressed="<%= pLiked ? 'true' : 'false' %>">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M12 20.6s-7.4-4.7-9.6-9C.6 8 2.6 4.2 6.5 4.2c2.2 0 4.1 1.2 5.5 3.1 1.4-1.9 3.3-3.1 5.5-3.1 3.9 0 5.9 3.8 4.1 7.4-2.2 4.3-9.6 9-9.6 9z"/></svg>
+          <span data-wish-lbl><%= pLiked ? 'Saved' : 'Save for later' %></span>
+        </button>
+      </div>
+      <div class="acc">
+        <details open><summary>Description &amp; Specifications</summary><dl class="facts">
+          <div><dt>Category</dt><dd><%= p.category %></dd></div>
+          <div><dt>Audience</dt><dd><%= p.audience || p.gender %></dd></div>
+          <div><dt>Badge</dt><dd><%= p.evidence_type || p.section %></dd></div>
+          <% if (p.sizes) { %><div><dt>Sizes</dt><dd><%= p.sizes %></dd></div><% } %>
+          <% if (p.color) { %><div><dt>Colour</dt><dd><%= p.color %></dd></div><% } %>
+          <% if (p.material && p.material !== p.source) { %><div><dt>Material</dt><dd><%= p.material %></dd></div><% } %>
+        </dl></details>
+        <details><summary>Delivery, Flat ₹50 Off &amp; Coupons</summary><p class="notice">Every bag gets <b>flat ₹50 instant off</b>. Complete your order to earn a random Savana reward coupon (up to ₹50 off + calculated % off). Tracked delivery in <b>8–14+ days</b> to Geoapify-verified addresses.</p></details>
+      </div>
+    </div>
+  </section>
+</div>
+<% if (related.length) { %>
+<div class="dark">
+  <section class="wrap sec-d defer">
+    <div class="sec-h"><h2>You may also love</h2><a class="btn" href="/shop?cat=<%= encodeURIComponent(p.category) %>">Shop <%= catLabel %> <span class="arr">→</span></a></div>
+    <div class="grid grid-4"><% related.slice(0, 4).forEach(function(r, i){ %><%- include('partials/card', {p: r, i: i + 4}) %><% }) %></div>
+  </section>
+</div>
+<% } %>
+<%- include('partials/foot') %>

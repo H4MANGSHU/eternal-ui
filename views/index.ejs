@@ -1,0 +1,280 @@
+<%- include('partials/head', {nav: '', home: true}) %>
+<%
+const pool = (top || []).concat(spot || []);
+const showMap = (typeof showcase !== 'undefined' && showcase) ? showcase : {};
+const listFor = (cat) => {
+  const arr = (showMap[cat] && showMap[cat].length) ? showMap[cat] : pool.filter((x) => x.category === cat && x.images && x.images[0]);
+  return arr.slice(0, 4); // Strictly 3-4 photos max per category section (not >4)
+};
+const edPicks = (typeof heroEditorial !== 'undefined' && Array.isArray(heroEditorial)) ? heroEditorial.filter((p) => p && p.images && p.images[0]) : [];
+const heroPicks = (edPicks.length >= 3 ? edPicks : (top || []).filter((p) => p.images && p.images[0])).slice(0, 4);
+const marq = (brands || []).length ? brands : ['EternalHouse'];
+const shoeList = listFor('Shoes').length ? listFor('Shoes') : listFor('Footwear');
+const stageCats = [
+  { key: 'Shoes', label: 'Shoes', sub: 'Sneakers & Boots' },
+  { key: 'Outfits', label: 'Outfits', sub: 'Co-ords & Sets' },
+  { key: 'Watches', label: 'Watches', sub: 'Chronographs' },
+  { key: 'Glasses & sunglasses', label: 'Eyewear', sub: 'Frames & Sun' },
+];
+const activeShoe = (shoeList.length ? shoeList : heroPicks)[0] || null;
+const slugSafe = (s) => encodeURIComponent(String(s || ''));
+const esc = (s) => String(s || '').replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; });
+const wishSet = new Set(typeof wishlistIds !== 'undefined' && Array.isArray(wishlistIds) ? wishlistIds.map(Number) : []);
+const HEART_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M12 20.6s-7.4-4.7-9.6-9C.6 8 2.6 4.2 6.5 4.2c2.2 0 4.1 1.2 5.5 3.1 1.4-1.9 3.3-3.1 5.5-3.1 3.9 0 5.9 3.8 4.1 7.4-2.2 4.3-9.6 9-9.6 9z"/></svg>';
+function fastCard(p, i, ranked) {
+  const im = (p.images || []).slice(0, 4);
+  const tag = p.stock < 1 ? '<span class="tag low">Out of stock</span>'
+    : p.stock <= 5 ? '<span class="tag low">Only ' + p.stock + ' left</span>'
+    : p.evidence_type === 'viral' ? '<span class="tag">Viral</span>'
+    : p.rank <= 10 ? '<span class="tag">Top Pick</span>' : '';
+  const liked = wishSet.has(Number(p.id));
+  const wishBtn = '<button class="wish-btn' + (liked ? ' is-liked' : '') + '" type="button" data-wish="' + p.id + '" data-name="' + esc(p.name) + '" aria-pressed="' + (liked ? 'true' : 'false') + '" aria-label="' + (liked ? 'Remove from saved' : 'Save for later') + '">' + HEART_SVG + '</button>';
+  const rk = ranked ? '<span class="rank rank-w">' + String(p.rank).padStart(2, '0') + '</span>' : '';
+  const addBtn = p.stock > 0 ? '<button class="btn quick" data-add="' + p.id + '" data-name="' + esc(p.name) + '" type="button">Add to bag</button>' : '';
+  const img2 = im[1] ? '<img class="c-alt" src="' + esc(im[1]) + '" alt="" width="800" height="1000" loading="lazy" decoding="async">' : '';
+  const vNav = im.length > 1 ? '<button class="c-vbtn prev" type="button" data-cview="-1" aria-label="Previous view">‹</button><button class="c-vbtn next" type="button" data-cview="1" aria-label="Next view">›</button>' : '';
+  const rat = p.rating ? ' · ★' + Number(p.rating).toFixed(1) : '';
+  const usdStr = p.price_usd ? '<span class="pr-usd">$' + Number(p.price_usd).toFixed(0) + '</span>' : '';
+  return '<article class="card" data-reveal data-i="' + ((i || 0) % 4) + '"><div class="ph" data-card-imgs="' + esc(JSON.stringify(im)) + '" data-card-idx="0"><a href="/product/' + esc(p.slug) + '" aria-label="' + esc(p.brand + ' ' + p.name) + '"><img class="c-main" src="' + esc(im[0]) + '" alt="' + esc(p.brand + ' ' + p.name) + '" width="800" height="1000" ' + ((i || 0) < 4 ? 'fetchpriority="high"' : 'loading="lazy"') + ' decoding="async">' + img2 + '</a>' + vNav + tag + wishBtn + rk + addBtn + '</div><a class="meta" href="/product/' + esc(p.slug) + '"><div class="meta-l"><span class="nm">' + esc(p.name) + '</span><span class="brand">' + esc(p.brand) + rat + '</span></div><div class="meta-p"><span class="pr">' + inr(p.price_inr) + '</span>' + usdStr + '</div></a></article>';
+}
+%>
+
+<!-- 1. Front Page Editorial Hero (Halvard Drop 01 aesthetic) -->
+<section class="hal-hero" data-hero-stage>
+  <div class="wrap hal-wrap">
+    <div class="hal-top">
+      <span class="hal-script">Drop 01</span>
+    </div>
+    <div class="hal-grid">
+      <div class="hal-copy">
+        <p class="hal-red">DROP 01</p>
+        <h1>THE HOUSE<br>COLLECTION</h1>
+        <p class="hal-sub">Style never dies. Flat ₹50 instant off every bag across 12 curated streetwear, luxury &amp; vintage edits.</p>
+        <div class="hal-ctl">
+          <div class="hal-arrows">
+            <button type="button" class="hal-btn" data-hero-nav="-1" aria-label="Previous drop">‹</button>
+            <button type="button" class="hal-btn active" data-hero-nav="1" aria-label="Next drop">›</button>
+          </div>
+          <a class="hal-cta" href="/shop">Shop collection <span aria-hidden="true">→</span></a>
+        </div>
+        <% if (heroPicks.length) { const cur = heroPicks[0]; %>
+        <div class="hal-caption" data-hero-caption>
+          <span class="eyebrow" data-hero-brand><%= cur.brand %></span>
+          <a class="hal-cname" href="/product/<%= cur.slug %>" data-hero-link><%= cur.name %> — <%= inr(cur.price_inr) %></a>
+        </div>
+        <% } %>
+      </div>
+
+      <div class="hal-stage" aria-label="Featured collection carousel">
+        <% heroPicks.forEach(function (p, i) {
+          const role = i === 0 ? 'is-cur' : i === 1 ? 'is-next' : i === heroPicks.length - 1 ? 'is-prev' : 'is-hid';
+        %>
+        <a class="hal-slide <%= role %>" href="/product/<%= p.slug %>" data-hero-slide="<%= i %>" data-brand="<%= p.brand %>" data-name="<%= p.name %>" data-price="<%= inr(p.price_inr) %>">
+          <img src="<%= p.images[0] %>" alt="<%= p.brand %> <%= p.name %>" width="800" height="1000" <%= i < 3 ? 'fetchpriority=high' : 'loading=lazy' %> decoding="async">
+        </a>
+        <% }) %>
+      </div>
+    </div>
+    <div class="hal-stamp" aria-hidden="true">
+      <span>EST. 2026</span>
+      <i class="logo-pill red">E</i>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Editorial Color-Switchable Sneaker Showcase (smooth crossfade, hover effects & transitions) -->
+<section class="sh-section" id="shoes-showcase" data-shoe-showcase>
+  <div class="wrap sh-wrap">
+    <%
+      const shModels = (typeof shoeStage !== 'undefined' && Array.isArray(shoeStage) && shoeStage.length)
+        ? shoeStage
+        : (shoeList.length ? shoeList : heroPicks).slice(0, 4).map(function (sp) {
+            return {
+              id: sp.id, slug: sp.slug, brand: sp.brand, name: sp.name,
+              watermark: String(sp.brand || 'SNEAKER').toUpperCase(),
+              color: sp.color || 'Classic', hex: '#eae6de',
+              price_inr: sp.price_inr, price_usd: sp.price_usd || 0,
+              images: sp.images || [],
+              variants: [{ id: sp.id, slug: sp.slug, color: sp.color || 'Classic', hex: '#eae6de', price_inr: sp.price_inr, price_usd: sp.price_usd || 0, imgs: (sp.images || []).slice(0, 4) }],
+            };
+          });
+      const sh0 = shModels[0] || null;
+      const sh0Var = sh0 && sh0.variants && sh0.variants[0] ? sh0.variants[0] : sh0;
+      const cKey = (s) => String(s || 'classic').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const bustMedia = (u) => (u && String(u).indexOf('/media/') === 0 && String(u).indexOf('?') === -1) ? (u + '?v=' + v) : u;
+      const sh0Swatches = [];
+      const seenSw = Object.create(null);
+      if (sh0 && Array.isArray(sh0.variants)) {
+        sh0.variants.forEach(function (v) {
+          const k = cKey(v.color);
+          if (!seenSw[k]) { seenSw[k] = 1; sh0Swatches.push({ color: v.color, hex: v.hex, ckey: k, variant: v }); }
+        });
+      }
+      const sh0Img = sh0Var && sh0Var.imgs && sh0Var.imgs[0] ? sh0Var.imgs[0] : (sh0 && sh0.images && sh0.images[0] ? sh0.images[0] : '');
+    %>
+    <div class="sh-bar">
+      <div class="sh-nav" role="navigation" aria-label="Shoes quick filters">
+        <a class="sh-nlink on" href="/shop?cat=Shoes">All Shoes</a>
+        <% const shoeBrands = []; shModels.concat(shoeList).forEach(function (s) { if (s && s.brand && shoeBrands.indexOf(s.brand) === -1) shoeBrands.push(s.brand); }); %>
+        <% shoeBrands.slice(0, 5).forEach(function (sb) { %>
+          <a class="sh-nlink" href="/shop?cat=Shoes&brand=<%= encodeURIComponent(sb) %>"><%= sb %></a>
+        <% }) %>
+      </div>
+      <div class="ss-views">
+        <a class="ss-vbtn" href="/shop?cat=Shoes" aria-label="View footwear grid" title="Grid view">
+          <svg class="z-ico" width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="6" height="6"/><rect x="9" y="1" width="6" height="6"/><rect x="1" y="9" width="6" height="6"/><rect x="9" y="9" width="6" height="6"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <% if (sh0 && sh0Var) { %>
+    <div class="sh-stage" tabindex="0" aria-label="Featured sneakers showcase">
+      <div class="sh-watermark" aria-hidden="true" data-sh-bgtext><%= (sh0.watermark || sh0.brand || 'SNEAKERS').toUpperCase() %></div>
+      <div class="sh-grid">
+        <div class="sh-copy" data-sh-copy>
+          <span class="sh-kicker" data-sh-brand><%= sh0.brand %></span>
+          <h2 class="sh-title" data-sh-name><%= sh0.name %></h2>
+          <p class="sh-tag" data-sh-sub>Feel the future. Move with Air. · <span data-sh-cname><%= sh0Var.color || 'Classic' %></span> · <%= inr(sh0Var.price_inr) %> (<%= usd(sh0Var.price_inr, sh0Var.price_usd) %>)</p>
+
+          <div class="sh-color-wrap">
+            <div class="sh-color-hdr">
+              <span>COLORWAY</span>
+              <b data-sh-clabel><%= sh0Var.color || 'Classic' %></b>
+            </div>
+            <div class="sh-swatches" data-sh-swatches role="radiogroup" aria-label="Choose sneaker colorway">
+              <% sh0Swatches.forEach(function (sw, swi) { %>
+                <button type="button" class="sh-sw <%= swi === 0 ? 'on' : '' %>"
+                  data-sh-sw="<%= sw.color %>"
+                  data-ckey="<%= sw.ckey %>"
+                  data-hex="<%= sw.hex %>"
+                  title="<%= sw.color %>"
+                  aria-label="Color: <%= sw.color %>"
+                  aria-checked="<%= swi === 0 ? 'true' : 'false' %>"
+                  role="radio"></button>
+              <% }) %>
+            </div>
+          </div>
+
+          <div class="sh-cta-row">
+            <a class="sh-shop" href="/product/<%= sh0Var.slug %>" data-sh-link>SHOP NOW <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+
+        <div class="sh-media" data-sh-media aria-label="Interactive 360-degree floating 3D sneaker stage">
+          <canvas id="sh-webgl-canvas" class="sh-webgl" aria-label="<%= sh0.brand %> <%= sh0.name %> 3D floating model"></canvas>
+          <div class="sh-floor-shadow" data-sh-shadow aria-hidden="true"></div>
+          <div class="sh-dots" role="tablist" aria-label="Featured shoes">
+            <% shModels.forEach(function (sp, si) { %>
+              <button type="button" class="sh-dot <%= si === 0 ? 'on' : '' %>" data-sh-dot="<%= si %>" aria-label="Show <%= sp.name %>" aria-selected="<%= si === 0 ? 'true' : 'false' %>"></button>
+            <% }) %>
+          </div>
+          <div class="sh-hint" aria-hidden="true">↺ Crosshair to rotate 360° · Switch colorways</div>
+        </div>
+      </div>
+
+      <div class="sh-shelf">
+        <button type="button" class="sh-arr" data-sh-step="-1" aria-label="Previous shoe">‹</button>
+        <div class="sh-cards">
+          <% shModels.forEach(function (sp, si) {
+               const v0 = (sp.variants && sp.variants[0]) ? sp.variants[0] : sp;
+               const v0Img = bustMedia((v0.imgs && v0.imgs[0]) ? v0.imgs[0] : (sp.images && sp.images[0] ? sp.images[0] : ''));
+               const varPayload = (sp.variants || []).map(function (v) {
+                 return {
+                   id: v.id, slug: v.slug, color: v.color || 'Classic', hex: v.hex || '#2b2b30', ckey: cKey(v.color),
+                   price: inr(v.price_inr), priceNum: v.price_inr, usd: usd(v.price_inr, v.price_usd), imgs: (v.imgs || []).slice(0, 4).map(bustMedia)
+                 };
+               });
+          %>
+          <button type="button" class="sh-card <%= si === 0 ? 'on' : '' %>"
+            data-sh-pick="<%= si %>"
+            data-id="<%= v0.id %>"
+            data-slug="<%= v0.slug %>"
+            data-brand="<%= sp.brand %>"
+            data-name="<%= sp.name %>"
+            data-watermark="<%= sp.watermark || sp.brand %>"
+            data-color="<%= v0.color || 'Classic' %>"
+            data-hex="<%= v0.hex || '#2b2b30' %>"
+            data-ckey="<%= cKey(v0.color) %>"
+            data-price="<%= inr(v0.price_inr) %>"
+            data-usd="<%= usd(v0.price_inr, v0.price_usd) %>"
+            data-variants="<%= JSON.stringify(varPayload) %>">
+            <img src="<%= v0Img %>" alt="<%= sp.name %>" width="120" height="150" loading="lazy">
+            <div class="sh-cmeta">
+              <b><%= sp.name %></b>
+              <span class="sh-csub"><i class="sh-cdot" data-ckey="<%= cKey(v0.color) %>"></i><em data-sh-card-color><%= v0.color || 'Classic' %></em> · <strong data-sh-card-price><%= inr(v0.price_inr) %></strong></span>
+            </div>
+          </button>
+          <% }) %>
+        </div>
+        <button type="button" class="sh-arr" data-sh-step="1" aria-label="Next shoe">›</button>
+      </div>
+    </div>
+    <% } %>
+  </div>
+</section>
+
+<!-- 3. Brand Marquee + Stats -->
+<div class="marquee" aria-hidden="true"><div class="marquee-track"><% for (let r = 0; r < 2; r++) { marq.forEach(function (b) { %><span><%= b %></span><% }) } %></div></div>
+
+<div class="wrap">
+  <div class="stats" data-reveal>
+    <div class="stat"><b data-count="<%= stats ? stats.products : 0 %>">0</b><span>Pieces</span></div>
+    <div class="stat"><b data-count="<%= stats ? stats.brands : 0 %>">0</b><span>Houses</span></div>
+    <div class="stat"><b data-count="<%= (CATS || []).length %>">0</b><span>Categories</span></div>
+    <div class="stat"><b>−₹50</b><span>Instant bag off</span></div>
+  </div>
+</div>
+
+<!-- 4. Dark Best Sellers Rail (4 featured photos per rail window) -->
+<div class="dark">
+<section class="wrap sec-d">
+  <div class="sec-h"><h2>Best sellers</h2><div class="rail-ctl"><button type="button" data-rail="-1" aria-label="Previous">‹</button><button type="button" data-rail="1" aria-label="Next">›</button></div></div>
+  <% if (!(top || []).length) { %><div class="empty"><p class="muted">The collection is being restocked — check back soon.</p></div><% } else { %>
+  <div class="grid rail" data-rail-track tabindex="0" aria-label="Most-ordered pieces"><% top.forEach(function (p, i) { %><%- fastCard(p, i, true) %><% }) %></div>
+  <% } %>
+  <p class="sec-foot"><a class="btn" href="/shop">Shop all <span class="arr">→</span></a></p>
+</section>
+</div>
+
+<!-- 5. Separate Section Per Category (3–4 photos max per category, NEVER >4) -->
+<div class="cat-directory wrap">
+  <div class="sec-h pt-l"><h2>Curated By Category</h2><a class="btn ghost" href="/shop">Explore all 12 edits <span class="arr">→</span></a></div>
+  <nav class="cat-pills" aria-label="Jump to category section">
+    <% (CATS || []).forEach(function (c) { const list = showMap[c] || []; if (!list.length) return; %>
+      <a class="chip" href="#sec-<%= c.toLowerCase().replace(/[^a-z0-9]+/g, '-') %>"><%= CAT_LABEL[c] || c %></a>
+    <% }) %>
+  </nav>
+</div>
+
+<% (CATS || []).forEach(function (cat, cIdx) {
+  const catList = (showMap[cat] || []).slice(0, 4);
+  if (!catList.length) return;
+  const catCountObj = (cats || []).find(function (x) { return x.category === cat; });
+  const totalCatPages = catCountObj ? Math.max(1, Math.ceil(catCountObj.n / 4)) : 1;
+%>
+<section class="wrap cat-sec" id="sec-<%= cat.toLowerCase().replace(/[^a-z0-9]+/g, '-') %>" data-reveal>
+  <div class="sec-h">
+    <div class="cat-title">
+      <span class="eyebrow">0<%= String(cIdx + 1).padStart(2, '0') %><% if (catCountObj) { %> · <%= catCountObj.n %> PIECES<% } %></span>
+      <h2><%= CAT_LABEL[cat] || cat %></h2>
+    </div>
+    <div class="cat-actions">
+      <div class="cat-ctl" aria-label="Swap <%= CAT_LABEL[cat] || cat %>">
+        <button type="button" class="cat-swap-btn" data-cat-swap="<%= cat %>" data-dir="-1" aria-label="Previous <%= CAT_LABEL[cat] || cat %>">‹</button>
+        <span class="cat-pg" data-cat-pg="<%= cat %>">01 / <%= String(totalCatPages).padStart(2, '0') %></span>
+        <button type="button" class="cat-swap-btn" data-cat-swap="<%= cat %>" data-dir="1" aria-label="Next <%= CAT_LABEL[cat] || cat %>">›</button>
+      </div>
+      <a class="btn ghost" href="/shop?cat=<%= encodeURIComponent(cat) %>">View <%= CAT_LABEL[cat] || cat %> <span class="arr">→</span></a>
+    </div>
+  </div>
+  <div class="grid grid-4 cat-grid" data-cat-grid="<%= cat %>" data-cat-page="1" data-cat-pages="<%= totalCatPages %>"><% catList.forEach(function (p, i) { %><%- fastCard(p, i, false) %><% }) %></div>
+</section>
+<% }) %>
+
+<% if ((spot || []).length) { %>
+<section class="wrap pt-l pb-l">
+  <div class="sec-h"><h2>Under ₹<%= Math.max.apply(null, spot.slice(0, 4).map(function (p) { return p.price_inr; })) %>, in stock</h2><a class="btn ghost" href="/shop?stock=1">In stock <span class="arr">→</span></a></div>
+  <div class="grid grid-4"><% spot.slice(0, 4).forEach(function (p, i) { %><%- fastCard(p, i, false) %><% }) %></div>
+</section>
+<% } %>
+<%- include('partials/foot') %>

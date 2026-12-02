@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="csrf" content="<%= csrf %>">
+<meta name="theme-color" content="#f4f2ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title><%= title %></title>
+<meta name="description" content="EternalHouse — Style Never Dies. 1,200 curated editorial fashion pieces with flat ₹50 off every bag.">
+<link rel="preload" href="/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/css/app.css?v=<%= v %>" as="style">
+<% if (typeof razorpayHint !== 'undefined' && razorpayHint) { %><link rel="preconnect" href="https://checkout.razorpay.com"><link rel="dns-prefetch" href="https://checkout.razorpay.com"><script src="https://checkout.razorpay.com/v1/checkout.js" defer></script><% } %>
+<% if (typeof stripeHint !== 'undefined' && stripeHint) { %><link rel="preconnect" href="https://checkout.stripe.com"><link rel="dns-prefetch" href="https://checkout.stripe.com"><% } %>
+<link rel="stylesheet" href="/css/app.css?v=<%= v %>">
+<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<% if (typeof shoeFloatHint !== 'undefined' && shoeFloatHint) { %><script src="/js/three.min.js?v=<%= v %>" defer></script><script src="/js/shoe-float3d.js?v=<%= v %>" defer></script><% } %>
+<script src="/js/app.js?v=<%= v %>" defer></script>
+</head>
+<body>
+<%
+  let username = '';
+  if (user) {
+    const raw = (user.name && String(user.name).trim()) || '';
+    const base = raw && !raw.includes('@') ? raw : (raw ? raw.split('@')[0] : (user.email ? String(user.email).split('@')[0] : 'Friend'));
+    username = base.split(/\s+/)[0] || base;
+  }
+  const avatarSeed = user ? String(user.id || user.email || username || 'eh') : '';
+%>
+<div class="top-bar"><span>Flat <b>₹50 off</b> on every bag · Place an order to unlock <b>Savana reward coupons</b></span></div>
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <nav class="nav" aria-label="Primary" id="nav">
+      <a href="/shop" <%- (typeof nav !== 'undefined' && nav === 'shop') ? 'aria-current="page"' : '' %>>Shop</a>
+      <a href="/shop?cat=Shoes">Shoes</a>
+      <a href="/shop?cat=Outfits">Outfits</a>
+      <a href="/coupons" <%- (typeof nav !== 'undefined' && nav === 'coupons') ? 'aria-current="page"' : '' %>>Coupons</a>
+      <a href="/saved" <%- (typeof nav !== 'undefined' && nav === 'saved') ? 'aria-current="page"' : '' %>>Saved</a>
+      <% if (user) { %>
+        <a class="nav-acct" href="/orders">Orders (<%= username %>)</a>
+        <form method="post" action="/auth/logout" class="nav-acct"><input type="hidden" name="_csrf" value="<%= csrf %>"><button type="submit">Sign out</button></form>
+      <% } else { %><a class="nav-acct" href="/login">Sign in</a><% } %>
+    </nav>
+    <a class="logo" href="/" aria-label="EternalHouse home">
+      <span class="logo-pill" aria-hidden="true">E</span>
+      <span>ETERNALHOUSE</span>
+    </a>
+    <button class="burger" aria-label="Menu" aria-controls="nav" aria-expanded="false"><i></i><i></i></button>
+    <div class="hdr-r">
+      <% if (user) { %>
+        <a class="hdr-welcome" href="/account" title="Account settings, password &amp; orders">
+          <img class="snap-avatar" src="/avatar/<%= encodeURIComponent(avatarSeed) %>.svg" alt="" width="20" height="20" decoding="async">
+          <span class="wlc-txt">Welcome, <b><%= username %></b></span>
+        </a>
+        <form method="post" action="/auth/logout" class="hide-s"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="hdr-link" type="submit" aria-label="Sign out">Out</button></form>
+      <% } else { %>
+        <a class="hdr-link hide-s hdr-acct" href="/login" aria-label="Sign in">
+          <svg class="z-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.8 3.6-6 8-6s8 2.2 8 6"/></svg>
+          <span>Sign in</span>
+        </a>
+      <% } %>
+      <a class="hdr-wish" href="/saved" aria-label="Saved favorites">
+        <svg class="z-ico wish-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 20.6s-7.4-4.7-9.6-9C.6 8 2.6 4.2 6.5 4.2c2.2 0 4.1 1.2 5.5 3.1 1.4-1.9 3.3-3.1 5.5-3.1 3.9 0 5.9 3.8 4.1 7.4-2.2 4.3-9.6 9-9.6 9z"/></svg>
+        <span class="wn" data-wish-count><%= typeof wishlistCount !== 'undefined' ? (wishlistCount || 0) : 0 %></span>
+      </a>
+      <a class="bag" href="/cart" aria-label="Shopping bag">
+        <svg class="z-ico bag-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+        <span>Bag</span> <span class="n"><%= cartCount || 0 %></span>
+      </a>
+    </div>
+  </div>
+<% if (typeof home !== 'undefined' && home) { %>
+<% } %>
+</header>
+<main id="m" tabindex="-1">

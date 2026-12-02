@@ -1,0 +1,122 @@
+<%- include('partials/head', {nav: ''}) %>
+<%
+  const flatOff = t.flatDiscount || 0;
+  const cpnOff = t.couponDiscount || 0;
+  const cpnPct = t.couponPct || 0;
+  const cpnList = Array.isArray(typeof coupons !== 'undefined' ? coupons : null) ? coupons : [];
+  const activeCpns = cpnList.filter(function (c) { return c.status === 'active'; });
+%>
+<div class="wrap cart-shell">
+  <div class="cart-head-bar">
+    <a class="back-link" href="/shop">‹ Continue shopping</a>
+    <h1>SHOPPING BAG</h1>
+    <a class="back-link" href="/coupons">Savana Coupons ›</a>
+  </div>
+  <div id="cart-root">
+  <% if (!items.length) { %>
+    <div class="empty">
+      <h2>Your shopping bag is empty</h2>
+      <p class="muted">Add any item to automatically receive <b>₹50 flat off</b> on your bag.</p>
+      <p class="mt-m"><a class="btn" href="/shop">Shop the collection</a></p>
+    </div>
+  <% } else { %>
+  <div class="hm-bag-grid">
+    <!-- Left: H&M Shopping Bag item cards -->
+    <div class="hm-items">
+      <% items.forEach(function(it, i){ %>
+      <article class="hm-row" data-i="<%= i %>">
+        <a class="hm-thumb" href="/product/<%= it.slug %>">
+          <img src="<%= it.image || ('/media/p/' + it.id + '/1.svg') %>" alt="<%= it.name %>" width="200" height="250" loading="lazy">
+        </a>
+        <div class="hm-body">
+          <div class="hm-top">
+            <span class="eyebrow"><%= it.category || 'CURATED' %></span>
+            <span class="hm-line-tot">Total: <b><%= inr(it.price * it.qty) %></b></span>
+          </div>
+          <a class="hm-title" href="/product/<%= it.slug %>"><%= it.name %></a>
+          <div class="hm-unit"><%= inr(it.price) %><% if (it.price_usd) { %> · <span class="muted"><%= usd(it.price, it.price_usd) %></span><% } %></div>
+          <dl class="hm-specs">
+            <div><dt>Art.No.</dt><dd><%= String(it.id).padStart(6, '0') %></dd></div>
+            <div><dt>Brand</dt><dd><%= it.brand %></dd></div>
+            <div><dt>Colour</dt><dd><%= it.color || 'Signature' %></dd></div>
+            <div><dt>Size</dt><dd><%= it.sizes ? String(it.sizes).split(/[\/,]/)[0].trim() : 'One Size' %></dd></div>
+          </dl>
+          <div class="hm-actions">
+            <button class="hm-ico-btn" type="button" data-set="<%= it.id %>" data-qty="0" aria-label="Remove <%= it.name %>" title="Remove item">
+              <svg class="z-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>
+            </button>
+            <div class="cart-qty hm-qty">
+              <button type="button" class="cqty-btn" data-set="<%= it.id %>" data-qty="<%= it.qty - 1 %>" aria-label="Decrease quantity">−</button>
+              <output><%= it.qty %></output>
+              <button type="button" class="cqty-btn" data-set="<%= it.id %>" data-qty="<%= Math.min(it.qty + 1, Math.min(10, it.stock)) %>" aria-label="Increase quantity">+</button>
+            </div>
+          </div>
+        </div>
+      </article>
+      <% }) %>
+    </div>
+
+    <!-- Right: H&M Shopping Bag Total + Savana Coupon Apply Box & Cards -->
+    <aside class="hm-aside">
+      <div class="hm-box">
+        <h2>SHOPPING BAG TOTAL</h2>
+        <div class="hm-discount-block">
+          <label class="hm-disc-lbl" for="coupon-code-in">ADD A DISCOUNT CODE</label>
+          <form id="coupon-form" class="hm-disc-form" novalidate>
+            <input id="coupon-code-in" class="hm-disc-in" name="code" placeholder="Enter coupon (< 10 chars)" value="<%= t.coupon || '' %>" maxlength="9" pattern="[A-Za-z0-9]{2,9}" autocomplete="off" required>
+            <button class="hm-add-btn" type="submit">ADD</button>
+          </form>
+          <div id="coupon-feedback" class="cpn-fb <%= t.coupon ? 'is-ok show' : '' %>" role="status" aria-live="polite">
+            <% if (t.coupon) { %>
+              <span class="cpn-mark ok" aria-hidden="true">✓</span>
+              <span class="cpn-msg"><b><%= t.coupon %></b> applied · Saved <b><%= inr(cpnOff) %></b> (<%= cpnPct %>% off)</span>
+              <button type="button" class="cpn-clear" data-clear-coupon aria-label="Remove coupon">×</button>
+            <% } %>
+          </div>
+        </div>
+
+        <div class="hm-savana-strip">
+          <div class="hm-sv-head">
+            <span class="eyebrow">ETERNALHOUSE REWARDS</span>
+            <a href="/coupons" class="link fs12">View all coupons</a>
+          </div>
+          <% if (activeCpns.length) { %>
+            <div class="sv-mini-list">
+              <% activeCpns.slice(0, 4).forEach(function (c) { const isApplied = t.coupon === c.code; %>
+              <button type="button" class="sv-mini-card <%= isApplied ? 'is-applied' : '' %>" data-apply-coupon="<%= c.code %>">
+                <div class="sv-mini-l">
+                  <span class="sv-pct"><%= c.discount_pct %>% OFF · Up to ₹<%= c.discount_rs %> off</span>
+                  <span class="sv-code-row">Key: <code><%= c.code %></code></span>
+                </div>
+                <span class="sv-tick <%= isApplied ? 'on' : '' %>" aria-hidden="true"><%= isApplied ? '✓' : 'APPLY' %></span>
+              </button>
+              <% }) %>
+            </div>
+          <% } else { %>
+            <p class="muted fs12">Place an order to earn an instant Savana reward coupon card (random key &lt; 10 chars, up to ₹50 off).</p>
+          <% } %>
+        </div>
+
+        <div class="hm-totals-list">
+          <div class="ct-row"><span>ORDER VALUE</span><span><%= inr(t.subtotal) %></span></div>
+          <div class="ct-row disc"><span>BAG FLAT OFF (AUTOMATIC)</span><span>− <%= inr(flatOff) %></span></div>
+          <% if (cpnOff > 0) { %>
+          <div class="ct-row disc"><span>COUPON (<%= t.coupon %> · <%= cpnPct %>% OFF)</span><span>− <%= inr(cpnOff) %></span></div>
+          <% } %>
+          <div class="ct-row"><span>DELIVERY</span><span><%= t.shipping ? inr(t.shipping) : 'Free' %></span></div>
+          <% const left = Math.max(0, FREE - (t.subtotal - t.discount)); %>
+          <progress class="fill" max="<%= FREE %>" value="<%= Math.min(FREE, t.subtotal - t.discount) %>"></progress>
+          <p class="muted fs12"><%= left ? inr(left) + ' more for free delivery' : 'Free delivery unlocked' %></p>
+          <div class="ct-total"><span>TOTAL</span><b><%= inr(t.total) %></b></div>
+          <p class="muted fs12 tr-usd">≈ <%= usd(t.total) %> USD</p>
+        </div>
+
+        <a class="btn block mt-s" href="/checkout">CONTINUE TO CHECKOUT</a>
+        <a class="cont-link" href="/shop">‹ CONTINUE SHOPPING</a>
+      </div>
+    </aside>
+  </div>
+  <% } %>
+  </div>
+</div>
+<%- include('partials/foot') %>

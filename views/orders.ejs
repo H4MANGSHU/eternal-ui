@@ -1,0 +1,36 @@
+<%- include('partials/head', {nav: ''}) %>
+<div class="crumbs-bar"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / <span>Your orders</span></p></div></div>
+<div class="wrap">
+  <div class="page-h shop-head">
+    <div>
+      <h1>Your orders &amp; tracking</h1>
+      <p class="muted fs12 mt-s">Every paid order unlocks an earned Savana coupon card and includes 8–14+ day tracked delivery.</p>
+    </div>
+    <a class="btn ghost tbl-btn" href="/account">Account &amp; Password →</a>
+  </div>
+  <% if (!orders.length) { %>
+    <div class="empty"><h2>No orders yet</h2><p class="muted">When you place an order, track your package and claim your earned coupon here.</p><p class="mt-m"><a class="btn" href="/shop">Start shopping</a></p></div>
+  <% } else { %>
+    <div class="pb-l ovx pt-m">
+      <table class="tbl">
+        <thead><tr><th>Order ID</th><th>Date</th><th>Status &amp; ETA</th><th>Total</th><th>Earned Coupon</th><th>Action</th></tr></thead>
+        <tbody>
+          <% orders.forEach(function(o){ const fd = (d) => new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }); %>
+          <tr>
+            <td><a class="link" href="/orders/<%= o.order_no %>"><%= o.order_no %></a></td>
+            <td><%= fd(o.created_at) %></td>
+            <td>
+              <span class="badge <%= o.status %>"><%= o.status.replace('_',' ') %></span>
+              <% if (o.expectedDelivery) { %><div class="muted fs12 mt-xs">ETA <%= fd(o.expectedDelivery) %> (<%= o.totalDays %>d)</div><% } %>
+            </td>
+            <td><b><%= inr(o.total) %></b> <span class="muted fs12">(<%= usd(o.total) %>)</span></td>
+            <td><% if (o.earned_code) { %><code><%= o.earned_code %></code> <span class="muted fs12">(-₹<%= o.earned_rs %> · <%= o.earned_pct %>%)</span><% } else { %><span class="muted fs12">—</span><% } %></td>
+            <td><a class="btn ghost tbl-btn" href="/orders/<%= o.order_no %>">Track Order →</a></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+<%- include('partials/foot') %>

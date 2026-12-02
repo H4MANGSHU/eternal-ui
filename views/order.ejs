@@ -1,0 +1,204 @@
+<%- include('partials/head', {nav: ''}) %>
+<%
+  const fd = (d) => new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  const ft = (d) => new Date(d).toLocaleString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true, day: '2-digit', month: 'long', year: 'numeric' });
+  const flatOff = o.flat_discount || (o.discount && !o.coupon ? o.discount : 0);
+  const cpnOff = o.coupon_discount || (o.coupon ? Math.max(0, o.discount - flatOff) : 0);
+  const payOk = !['pending_payment', 'cancelled'].includes(o.status);
+  const payMethodLabel = o.payment_provider === 'razorpay' ? 'Razorpay' : o.payment_provider === 'stripe' ? 'Stripe' : 'Prepaid';
+%>
+<div class="crumbs-bar"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / <a href="/orders">Orders</a> / <span><%= o.order_no %></span></p></div></div>
+<div class="wrap trk-page" data-curr-mode="inr">
+  <!-- Header & currency toggle -->
+  <div class="trk-top">
+    <div>
+      <span class="eyebrow">ORDER TRACKING · GEOAPIFY <%= o.geo_verified ? 'VERIFIED' : 'RECORDED' %></span>
+      <h1>Order ID : <%= o.order_no %></h1>
+      <p class="trk-sub">
+        <% if (o.status === 'pending_payment') { %>
+          Awaiting payment confirmation. <a class="link" href="/checkout">Complete payment</a>
+        <% } else if (o.status === 'cancelled') { %>
+          Order cancelled.
+        <% } else { %>
+          Thank you. Your order status: <b><%= tracking ? tracking.headline : 'Confirmed' %></b><% if (tracking) { %> · Estimated delivery in <b><%= tracking.totalDays %> days</b> (by <b><%= fd(tracking.expectedDelivery) %></b>)<% } %>.
+        <% } %>
+      </p>
+    </div>
+    <div class="trk-curr">
+      <button type="button" class="btn ghost curr-btn" id="rcpt-open" hidden>View Receipt</button>
+      <a class="btn ghost curr-btn" href="/orders/<%= encodeURIComponent(o.order_no) %>/receipt.pdf" download="EternalHouse-Receipt-<%= o.order_no %>.pdf">↓ PDF Receipt</a>
+      <button type="button" class="btn ghost curr-btn" data-curr-toggle title="Switch Rupee / Dollar display">Show in $ USD</button>
+    </div>
+  </div>
+
+  <!-- Payment Successful / Downloadable PDF Ticket Receipt Card (matches reference receipt UI) -->
+  <section class="rcpt-stage" id="rcpt-stage" aria-label="Payment receipt">
+    <div class="rcpt-card">
+      <button type="button" class="rcpt-close" id="rcpt-close" aria-label="Dismiss receipt">×</button>
+      <div class="rcpt-hero">
+        <div class="rcpt-ico" aria-hidden="true">
+          <svg width="54" height="54" viewBox="0 0 64 64" fill="none">
+            <rect x="20" y="10" width="28" height="36" rx="3" stroke="#2c3e91" stroke-width="2.4" fill="#f7f9ff"/>
+            <path d="M16 14h26v35a3 3 0 0 1-3 3H16a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z" stroke="#2c3e91" stroke-width="2.4" fill="#ffffff"/>
+            <path d="M22 22h14M22 28h10" stroke="#2c3e91" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="30" cy="36" r="10.5" fill="#22a559" stroke="#ffffff" stroke-width="2.2"/>
+            <% if (payOk) { %>
+              <path d="M25.5 36.2l3 3.1 6-6.2" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <% } else { %>
+              <path d="M26.5 32.5l7 7M33.5 32.5l-7 7" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+            <% } %>
+          </svg>
+        </div>
+        <h2><%= payOk ? 'Payment Successful' : o.status === 'cancelled' ? 'Order Cancelled' : 'Payment Pending' %></h2>
+      </div>
+
+      <div class="rcpt-perf" aria-hidden="true"><span></span></div>
+
+      <div class="rcpt-sec">
+        <h3>Payment Details</h3>
+        <div class="rcpt-kv"><span>Invoice Number</span><b>:</b><strong><%= o.order_no %></strong></div>
+        <div class="rcpt-kv"><span>Order Time</span><b>:</b><strong><%= ft(o.paid_at || o.created_at) %></strong></div>
+        <div class="rcpt-kv"><span>Payment Method</span><b>:</b><strong><%= payMethodLabel %></strong></div>
+        <div class="rcpt-kv"><span>Payment Status</span><b>:</b><strong><span class="rcpt-pill <%= payOk ? 'ok' : o.status === 'cancelled' ? 'err' : 'wait' %>"><%= payOk ? 'Successful' : o.status === 'cancelled' ? 'Cancelled' : 'Pending' %></span></strong></div>
+        <div class="rcpt-kv"><span>Amount</span><b>:</b><strong data-inr="<%= inr(o.total) %>" data-usd="<%= usd(o.total) %>"><%= inr(o.total) %></strong></div>
+      </div>
+
+      <div class="rcpt-dash" aria-hidden="true"></div>
+
+      <div class="rcpt-sec">
+        <h3>Product Details</h3>
+        <% items.forEach(function (it) { %>
+        <div class="rcpt-kv">
+          <span class="rcpt-iname"><%= it.name %> <small>x<%= it.qty %></small></span><b>:</b>
+          <strong data-inr="<%= inr(it.price_inr * it.qty) %>" data-usd="<%= usd(it.price_inr * it.qty, (Number(it.price_usd) || 0) * it.qty) %>"><%= inr(it.price_inr * it.qty) %></strong>
+        </div>
+        <% }) %>
+        <% if (flatOff > 0) { %>
+        <div class="rcpt-kv"><span>Flat Bag Off</span><b>:</b><strong class="rcpt-disc" data-inr="− <%= inr(flatOff) %>" data-usd="− <%= usd(flatOff) %>">− <%= inr(flatOff) %></strong></div>
+        <% } %>
+        <% if (cpnOff > 0) { %>
+        <div class="rcpt-kv"><span>Coupon (<%= o.coupon || 'REWARD' %>)</span><b>:</b><strong class="rcpt-disc" data-inr="− <%= inr(cpnOff) %>" data-usd="− <%= usd(cpnOff) %>">− <%= inr(cpnOff) %></strong></div>
+        <% } %>
+        <div class="rcpt-kv"><span>Delivery Charges</span><b>:</b><strong data-inr="<%= o.shipping ? inr(o.shipping) : 'Free' %>" data-usd="<%= o.shipping ? usd(o.shipping) : 'Free' %>"><%= o.shipping ? inr(o.shipping) : 'Free' %></strong></div>
+        <div class="rcpt-kv rcpt-tot"><span>Total Amount</span><b>:</b><strong data-inr="<%= inr(o.total) %>" data-usd="<%= usd(o.total) %>"><%= inr(o.total) %></strong></div>
+      </div>
+
+      <a class="rcpt-dl-btn" href="/orders/<%= encodeURIComponent(o.order_no) %>/receipt.pdf" download="EternalHouse-Receipt-<%= o.order_no %>.pdf">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+        <span>Download PDF Receipt</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Flipkart / Amazon Horizontal Numbered Stepper + Checkpoints -->
+  <% if (tracking) { %>
+  <section class="trk-card" aria-label="Order tracking progress">
+    <div class="trk-meta-bar">
+      <span>Courier: <b><%= tracking.partner %></b></span>
+      <span>AWB: <b><%= tracking.shipmentId %></b></span>
+      <span>Route: <b><%= tracking.originHub %> → <%= tracking.destinationCity %></b></span>
+      <span>Delivery Window: <b><%= tracking.totalDays %> days</b> (ETA <%= fd(tracking.expectedDelivery) %>)</span>
+    </div>
+    <ol class="fk-steps">
+      <% tracking.stages.forEach(function (st) { %>
+      <li class="<%= st.done ? 'done' : '' %> <%= st.current ? 'cur' : '' %>">
+        <span class="fk-dot"><%= st.done ? '✓' : st.step %></span>
+        <div class="fk-lbl">
+          <b><%= st.label %></b>
+          <span><%= st.done ? '' : 'Expected ' %><%= fd(st.date) %></span>
+          <small><%= st.note %></small>
+        </div>
+      </li>
+      <% }) %>
+    </ol>
+  </section>
+  <% } %>
+
+  <!-- Earned Savana Reward Coupon Banner (unlocked upon order placement) -->
+  <% if (earnedCoupon) { %>
+  <section class="trk-reward" aria-label="Earned reward coupon">
+    <div class="trk-rw-l">
+      <span class="eyebrow">REWARD UNLOCKED FOR THIS ORDER</span>
+      <h2>Savana Coupon Earned: <span class="sv-rw-pct"><%= earnedCoupon.discount_pct %>% OFF</span> · Save <%= inr(earnedCoupon.discount_rs) %></h2>
+      <p class="muted fs12">Use your random key on your next Shopping Bag checkout (max discount ₹50, valid 30 days).</p>
+    </div>
+    <div class="trk-rw-r">
+      <code class="sv-t-key"><%= earnedCoupon.code %></code>
+      <a class="btn" href="/coupons">Open Coupon Section →</a>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- Ordered Items (with rupee / dollar dual price) -->
+  <div class="trk-items">
+    <% items.forEach(function (it) { %>
+    <article class="trk-item-card">
+      <% if (it.slug) { %>
+      <a class="trk-thumb" href="/product/<%= it.slug %>">
+        <img src="<%= it.image || ('/media/p/' + it.product_id + '/1.svg') %>" alt="<%= it.name %>" width="120" height="150">
+      </a>
+      <% } else { %>
+      <div class="trk-thumb">
+        <img src="<%= it.image || '/favicon.svg' %>" alt="<%= it.name %>" width="120" height="150">
+      </div>
+      <% } %>
+      <div class="trk-item-info">
+        <span class="eyebrow"><%= it.category || it.brand %></span>
+        <% if (it.slug) { %>
+        <a class="trk-item-nm" href="/product/<%= it.slug %>"><%= it.name %></a>
+        <% } else { %>
+        <span class="trk-item-nm"><%= it.name %></span>
+        <% } %>
+        <div class="trk-item-sub">
+          <span>Brand: <%= it.brand %></span>
+          <% if (it.color) { %><span>Color: <b><%= it.color %></b></span><% } %>
+          <span>Qty: <%= it.qty %></span>
+        </div>
+      </div>
+      <div class="trk-item-price" data-inr="<%= inr(it.price_inr * it.qty) %>" data-usd="<%= usd(it.price_inr * it.qty, (Number(it.price_usd) || 0) * it.qty) %>">
+        <%= inr(it.price_inr * it.qty) %>
+      </div>
+    </article>
+    <% }) %>
+  </div>
+
+  <!-- Order Summary Card (matches Pinterest ref 1146869861395257107) -->
+  <section class="trk-card trk-summary" aria-label="Order summary">
+    <div class="trk-sum-h">
+      <h2>Order Summary</h2>
+      <span class="badge <%= o.status %>"><%= o.status.replace('_', ' ') %></span>
+    </div>
+    <div class="row"><span>Subtotal</span><span class="curr-val" data-inr="<%= inr(o.subtotal) %>" data-usd="<%= usd(o.subtotal) %>"><%= inr(o.subtotal) %></span></div>
+    <div class="row"><span>Shipping Charge</span><span class="curr-val" data-inr="<%= o.shipping ? inr(o.shipping) : 'Free' %>" data-usd="<%= o.shipping ? usd(o.shipping) : 'Free' %>"><%= o.shipping ? inr(o.shipping) : 'Free' %></span></div>
+    <% if (flatOff) { %><div class="row disc"><span>Flat Bag Discount</span><span class="curr-val" data-inr="− <%= inr(flatOff) %>" data-usd="− <%= usd(flatOff) %>">− <%= inr(flatOff) %></span></div><% } %>
+    <% if (cpnOff) { %><div class="row disc"><span>Coupon (<%= o.coupon || 'REWARD' %>)</span><span class="curr-val" data-inr="− <%= inr(cpnOff) %>" data-usd="− <%= usd(cpnOff) %>">− <%= inr(cpnOff) %></span></div><% } %>
+    <div class="row total"><span>Total</span><span class="curr-val" data-inr="<%= inr(o.total) %>" data-usd="<%= usd(o.total) %>"><%= inr(o.total) %></span></div>
+  </section>
+
+  <!-- 4 Bottom Cards (Customer, Contact, Shipping Address, Billing/Payment) -->
+  <div class="trk-info-grid">
+    <div class="trk-mini-card">
+      <h3>Customer</h3>
+      <p><b><%= o.ship_to.name %></b></p>
+      <p class="muted"><%= customerOrderCount %> Order<%= customerOrderCount === 1 ? '' : 's' %></p>
+    </div>
+    <div class="trk-mini-card">
+      <h3>Customer Information</h3>
+      <p><%= user.email %></p>
+      <p class="muted"><%= o.ship_to.phone %></p>
+    </div>
+    <div class="trk-mini-card">
+      <h3>Shipping Address</h3>
+      <p><b><%= o.ship_to.name %></b></p>
+      <p class="muted"><%= o.ship_to.line1 %>, <%= o.ship_to.city %>, <%= o.ship_to.state %> <%= o.ship_to.pin %></p>
+      <p class="geo-tag"><%= o.geo_verified ? '✓ Verified via Geoapify' : 'Delivered address on file' %></p>
+    </div>
+    <div class="trk-mini-card">
+      <h3>Billing &amp; Logistics</h3>
+      <p><%= o.payment_provider === 'razorpay' ? 'Prepaid · Razorpay' : o.payment_provider === 'stripe' ? 'Prepaid · Stripe' : 'Prepaid' %></p>
+      <p class="muted">Ordered: <%= fd(o.created_at) %></p>
+      <% if (tracking) { %><p class="muted">Forward ID: <%= tracking.forwardId %></p><% } %>
+    </div>
+  </div>
+</div>
+<%- include('partials/foot') %>

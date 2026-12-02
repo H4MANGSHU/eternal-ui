@@ -1,0 +1,53 @@
+</main>
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr-hero">
+      <div class="ftr-intro">
+        <p class="ftr-kicker">GET IN TOUCH WITH ETERNALHOUSE</p>
+        <p class="ftr-note">1,200 curated essentials across 12 edits — automatic ₹50 bag off + unlock Savana reward coupons with every order.</p>
+      </div>
+      <div class="ftr-statement">CREATE YOUR<br>OWN UNIQUE<br>LOOK</div>
+    </div>
+    <div class="ftr-g">
+      <div><h4>01. Categories</h4><ul><li><a href="/shop">All pieces</a></li><li><a href="/shop?cat=Shoes">Shoes</a></li><li><a href="/shop?cat=Outfits">Outfits</a></li><li><a href="/shop?cat=Skincare">Skincare</a></li><li><a href="/shop?cat=Thrift+%2F+vintage">Thrift &amp; Vintage</a></li></ul></div>
+      <div><h4>02. More Edits</h4><ul><li><a href="/shop?cat=Shirts">Shirts</a></li><li><a href="/shop?cat=T-shirts">T-Shirts</a></li><li><a href="/shop?cat=Glasses+%26+sunglasses">Glasses</a></li><li><a href="/shop?cat=Watches">Watches</a></li><li><a href="/shop?cat=Rings">Rings</a></li></ul></div>
+      <div><h4>03. Client</h4><ul><li><a href="/coupons">Savana Coupons</a></li><li><a href="/orders">Track Order</a></li><li><a href="/saved">Saved Favorites</a></li><li><a href="/cart">Shopping Bag</a></li><li><a href="<%= user ? '/account' : '/login' %>"><%= user ? 'Account & Password' : 'Account / Reset Password' %></a></li></ul></div>
+      <div><h4>04. Perks</h4><ul><li>Flat ₹50 off every bag</li><li>Order to earn ≤₹50 coupons</li><li>Geoapify verified delivery</li><li>8–14+ day tracked dispatch</li></ul></div>
+    </div>
+  </div>
+  <svg class="big" viewBox="0 0 1000 148" preserveAspectRatio="none" aria-hidden="true" focusable="false"><text x="0" y="138" textLength="1000" lengthAdjust="spacingAndGlyphs">ETERNALHOUSE</text></svg>
+  <div class="wrap">
+    <div class="legal"><span>© 2026 ETERNALHOUSE. ALL RIGHTS RESERVED.</span><span>STYLE NEVER DIES · INR &amp; USD PRICING SUPPORTED.</span></div>
+  </div>
+</footer>
+
+<!-- Floating Help AI Assistant (small round Zara-sized trigger, mounted via Vue 3 when loaded) -->
+<div id="vue-help-root">
+<button type="button" class="help-fab" id="help-fab" aria-label="help" aria-expanded="false" aria-controls="help-box">
+  <img src="/img/help-bot.svg" alt="" width="15" height="15" decoding="async">
+  <span>help</span>
+</button>
+<section class="help-box" id="help-box" aria-label="Help assistant" hidden>
+  <header class="help-hdr">
+    <div class="help-id">
+      <img src="/img/help-bot.svg" alt="" width="20" height="20" decoding="async">
+      <div><b>EternalHouse Help</b><span>AI Shopping Assistant</span></div>
+    </div>
+    <button type="button" class="help-close" id="help-close" aria-label="Close help">×</button>
+  </header>
+  <div class="help-msgs" id="help-msgs" role="log" aria-live="polite">
+    <div class="help-msg bot">Hi! Ask about flat ₹50 bag off, Savana reward coupons, sizing, Geoapify address check, or order tracking.</div>
+  </div>
+  <div class="help-chips">
+    <button type="button" data-help-q="How do I earn and apply reward coupons?">Reward coupons</button>
+    <button type="button" data-help-q="How long does delivery take and how can I track it?">Delivery time</button>
+    <button type="button" data-help-q="Recommend trending shoes or vintage pieces.">Shoe picks</button>
+  </div>
+  <form class="help-form" id="help-form" novalidate>
+    <input type="text" class="help-in" id="help-in" placeholder="Ask anything..." minlength="2" maxlength="400" autocomplete="off" required>
+    <button type="submit" class="help-send" aria-label="Send message">→</button>
+  </form>
+</section>
+</div>
+</body>
+</html>

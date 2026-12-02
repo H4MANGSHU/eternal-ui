@@ -1,0 +1,43 @@
+<%- include('partials/head', {nav: ''}) %>
+<div class="crumbs-bar"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / <a href="/orders">Orders</a> / <span>Account &amp; Password</span></p></div></div>
+<div class="wrap pb-l">
+  <div class="page-h">
+    <h1>Account &amp; Security</h1>
+    <p class="muted fs12 mt-s">Manage your account password with 6-digit email OTP verification.</p>
+  </div>
+  <div class="acct-grid mt-m">
+    <section class="acct-card" aria-label="Profile overview">
+      <p class="eyebrow">Signed-in Member</p>
+      <h2 class="mt-s"><%= user.name || user.email.split('@')[0] %></h2>
+      <p class="muted fs12 mt-xs"><%= user.email %></p>
+      <div class="acct-links mt-m">
+        <a class="btn ghost" href="/orders">View Orders &amp; Tracking →</a>
+        <a class="btn ghost" href="/coupons">Savana Coupons</a>
+      </div>
+    </section>
+
+    <section class="acct-card" aria-label="Change password via email OTP" data-otp-flow>
+      <p class="eyebrow">Password Security</p>
+      <h2 class="mt-s">Change Password</h2>
+      <p class="muted fs12 mt-xs">We will email a 6-digit OTP to <b><%= user.email %></b>. Enter the code along with your new password and confirmation below.</p>
+      <div class="otp-status mt-s" data-otp-msg role="status" aria-live="polite" hidden></div>
+
+      <form class="pw-stack mt-s" data-otp-request novalidate>
+        <input type="hidden" name="email" value="<%= user.email %>">
+        <button class="btn" type="submit" data-otp-send-btn>Send 6-Digit OTP to <%= user.email %></button>
+      </form>
+
+      <form class="pw-stack mt-m" data-otp-reset hidden novalidate>
+        <input type="hidden" name="email" value="<%= user.email %>">
+        <label class="lbl-txt" for="acct-otp">6-Digit OTP Code</label>
+        <input class="field otp-code" id="acct-otp" name="otp" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required autocomplete="one-time-code">
+        <label class="lbl-txt" for="acct-npw">New Password <span class="muted">(min 8 chars)</span></label>
+        <input class="field" id="acct-npw" name="newPassword" type="password" minlength="8" maxlength="200" placeholder="Enter new password" required autocomplete="new-password">
+        <label class="lbl-txt" for="acct-cpw">Confirm New Password</label>
+        <input class="field" id="acct-cpw" name="confirmPassword" type="password" minlength="8" maxlength="200" placeholder="Confirm new password" required autocomplete="new-password">
+        <button class="btn block" type="submit" data-otp-save-btn>Update Password</button>
+      </form>
+    </section>
+  </div>
+</div>
+<%- include('partials/foot') %>

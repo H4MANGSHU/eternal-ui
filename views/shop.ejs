@@ -1,0 +1,121 @@
+<%- include('partials/head', {nav: 'shop'}) %>
+<%
+const perPage = Number(typeof limit !== 'undefined' ? limit : f.limit) || 24;
+const sizeOpts = (typeof sizes !== 'undefined' && Array.isArray(sizes)) ? sizes : [];
+const colorOpts = (typeof colors !== 'undefined' && Array.isArray(colors)) ? colors : [];
+const brandOpts = Array.isArray(brands) ? brands : [];
+const qs = (o) => {
+  const m = Object.assign({}, f, { limit: perPage === 24 ? '' : perPage }, o);
+  const p = new URLSearchParams();
+  Object.keys(m).forEach(function (k) {
+    if (m[k] !== '' && m[k] !== undefined && m[k] !== null && !(k === 'sort' && m[k] === 'featured') && !(k === 'limit' && Number(m[k]) === 24)) {
+      p.set(k, m[k]);
+    }
+  });
+  const s = p.toString();
+  return '/shop' + (s ? '?' + s : '');
+};
+const activeLabel = f.cat ? (CAT_LABEL[f.cat] || f.cat) : 'All products';
+const startItem = total ? ((page - 1) * perPage + 1) : 0;
+const endItem = Math.min(total, page * perPage);
+const hasActiveFilter = !!(f.q || f.gender || f.min !== '' || f.max !== '' || f.price || f.brand || f.size || f.color || f.stock || (f.sort && f.sort !== 'featured') || perPage !== 24);
+%>
+<div class="crumbs-bar"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / <a href="/shop">Shop</a> / <span><%= activeLabel %></span></p></div></div>
+<div class="wrap">
+  <div class="page-h shop-head">
+    <div>
+      <h1><%= activeLabel %> <span class="cnt"><%= total %> pieces</span></h1>
+      <p class="muted fs12 mt-xs"><% if (total) { %>Showing <b><%= startItem %>–<%= endItem %></b> of <b><%= total %></b> curated pieces · Flat ₹50 instant off every bag<% } else { %>No matching pieces in this filter combination<% } %></p>
+    </div>
+  </div>
+
+  <!-- Category Pills -->
+  <nav class="chips mt-s" aria-label="Filter by category">
+    <a class="chip <%= !f.cat ? 'on' : '' %>" href="<%= qs({cat: '', brand: '', size: '', color: '', page: ''}) %>">All</a>
+    <% CATS.forEach(function (c) { %><a class="chip <%= f.cat===c ? 'on' : '' %>" href="<%= qs({cat: c, brand: '', size: '', color: '', page: ''}) %>"><%= CAT_LABEL[c] || c %></a><% }) %>
+  </nav>
+
+  <!-- Clean Organized Toolbar (Sort, Brand, Size, Color, Audience, Price, In-Stock, Per-Page) -->
+  <form class="shop-toolbar" method="get" action="/shop" role="search" id="shop-filter-form" novalidate>
+    <% if (f.cat) { %><input type="hidden" name="cat" value="<%= f.cat %>"><% } %>
+    <div class="shop-row-main">
+      <input class="field shop-q" type="search" name="q" value="<%= f.q %>" maxlength="60" placeholder="Search brand, piece, color or style…" aria-label="Search">
+      <select class="field" name="sort" data-auto aria-label="Sort by">
+        <% [
+          ['featured','Sort: Featured'],
+          ['popular','Most Popular'],
+          ['rating_desc','Top Rated'],
+          ['price_asc','Price: Low to High'],
+          ['price_desc','Price: High to Low'],
+          ['new','Newest Arrivals'],
+          ['name','Name: A–Z']
+        ].forEach(function (o) { %><option value="<%= o[0] %>" <%= f.sort===o[0]?'selected':'' %>><%= o[1] %></option><% }) %>
+      </select>
+      <select class="field" name="brand" data-auto aria-label="Brand">
+        <option value="">All Brands (<%= brandOpts.length %>)</option>
+        <% brandOpts.forEach(function (b) { %><option value="<%= b.brand %>" <%= f.brand===b.brand?'selected':'' %>><%= b.brand %> (<%= b.n %>)</option><% }) %>
+      </select>
+      <select class="field" name="size" data-auto aria-label="Size">
+        <option value="">All Sizes</option>
+        <% sizeOpts.forEach(function (sz) { %><option value="<%= sz.size %>" <%= String(f.size||'').toLowerCase()===sz.size.toLowerCase()?'selected':'' %>><%= sz.size %> (<%= sz.n %>)</option><% }) %>
+      </select>
+      <select class="field" name="color" data-auto aria-label="Color">
+        <option value="">All Colors</option>
+        <% colorOpts.forEach(function (cl) { %><option value="<%= cl.color %>" <%= String(f.color||'').toLowerCase()===cl.color.toLowerCase()?'selected':'' %>><%= cl.color %> (<%= cl.n %>)</option><% }) %>
+      </select>
+      <select class="field" name="gender" data-auto aria-label="Audience"><option value="">Everyone</option><% ['Women','Men','Unisex'].forEach(function (g) { %><option <%= f.gender===g?'selected':'' %>><%= g %></option><% }) %></select>
+      <select class="field" name="price" data-auto aria-label="Price range">
+        <option value="">All Prices</option>
+        <% [['p1','₹199 – ₹299'],['p2','₹300 – ₹399'],['p3','₹400 – ₹499'],['p4','₹500+']].forEach(function (o) { %><option value="<%= o[0] %>" <%= f.price===o[0]?'selected':'' %>><%= o[1] %></option><% }) %>
+      </select>
+      <div class="shop-minmax">
+        <input class="field f-num" type="number" name="min" min="1" max="1000000" step="10" value="<%= f.min %>" placeholder="Min ₹" aria-label="Minimum price" data-auto>
+        <span>–</span>
+        <input class="field f-num" type="number" name="max" min="1" max="1000000" step="10" value="<%= f.max %>" placeholder="Max ₹" aria-label="Maximum price" data-auto>
+      </div>
+      <select class="field shop-lim" name="limit" data-auto aria-label="Items per page">
+        <% [12, 24, 48].forEach(function (n) { %><option value="<%= n %>" <%= perPage===n?'selected':'' %>><%= n %> / page</option><% }) %>
+      </select>
+      <label class="chip chip-check <%= f.stock ? 'on' : '' %>"><input type="checkbox" name="stock" value="1" data-auto <%= f.stock ? 'checked' : '' %>>In stock</label>
+      <button class="btn tbl-btn" type="submit">Apply</button>
+    </div>
+  </form>
+
+  <% if (hasActiveFilter) { %>
+  <div class="shop-active-bar">
+    <span class="muted fs12"><%= total %> result<%= total === 1 ? '' : 's' %></span>
+    <% if (f.brand) { %><a class="chip on" href="<%= qs({brand: '', page: ''}) %>">Brand: <%= f.brand %> ×</a><% } %>
+    <% if (f.size) { %><a class="chip on" href="<%= qs({size: '', page: ''}) %>">Size: <%= f.size %> ×</a><% } %>
+    <% if (f.color) { %><a class="chip on" href="<%= qs({color: '', page: ''}) %>">Color: <%= f.color %> ×</a><% } %>
+    <% if (f.gender) { %><a class="chip on" href="<%= qs({gender: '', page: ''}) %>">For: <%= f.gender %> ×</a><% } %>
+    <% if (f.q) { %><a class="chip on" href="<%= qs({q: '', page: ''}) %>">Search: <%= f.q %> ×</a><% } %>
+    <a class="shop-reset-lnk" href="<%= f.cat ? '/shop?cat=' + encodeURIComponent(f.cat) : '/shop' %>">Clear all filters</a>
+  </div>
+  <% } %>
+
+  <% if (!items.length) { %>
+    <div class="empty"><h2>Nothing matches</h2><p class="muted">Try removing a size, color or price filter.</p><p class="mt-m"><a class="btn" href="/shop">Reset all</a></p></div>
+  <% } else { %>
+    <div class="grid pt-m pb-l"><% items.forEach(function(p, i){ %><%- include('partials/card', {p: p, i: i}) %><% }) %></div>
+    <% if (pages > 1) {
+      const win = [];
+      for (let n = 1; n <= pages; n++) {
+        if (n === 1 || n === pages || Math.abs(n - page) <= 2) win.push(n);
+        else if (win[win.length - 1] !== '...') win.push('...');
+      }
+    %>
+    <nav class="pager-bar pb-l" aria-label="Shop pagination">
+      <div class="pager-info muted fs12">Page <b><%= page %></b> of <b><%= pages %></b> · <%= total %> items</div>
+      <div class="pager">
+        <% if (page > 1) { %><a class="chip" href="<%= qs({page: page - 1 > 1 ? page - 1 : ''}) %>" aria-label="Previous page">← Prev</a><% } %>
+        <% win.forEach(function (n) { %>
+          <% if (n === '...') { %><span class="pager-dots">…</span>
+          <% } else { %><a class="chip <%= n===page?'on':'' %>" href="<%= qs({page: n > 1 ? n : ''}) %>"><%= n %></a><% } %>
+        <% }) %>
+        <% if (page < pages) { %><a class="chip" href="<%= qs({page: page + 1}) %>" aria-label="Next page">Next →</a><% } %>
+      </div>
+    </nav>
+    <% } %>
+  <% } %>
+</div>
+<%- include('partials/foot') %>

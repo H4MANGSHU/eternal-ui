@@ -1,0 +1,87 @@
+<%- include('partials/head', {nav: '', razorpayHint: !!cfg.razorpay, stripeHint: !cfg.razorpay && !!cfg.stripe}) %>
+<%
+  const payReady = !!(cfg.razorpay || cfg.stripe);
+  const flatOff = t.flatDiscount || 0;
+  const cpnOff = t.couponDiscount || 0;
+%>
+<div class="crumbs-bar"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / <a href="/cart">Bag</a> / <span>Checkout</span></p></div></div>
+<div class="wrap">
+  <div class="page-h wide"><h1>Checkout</h1></div>
+  <div class="two">
+    <form id="checkout-form" class="form" novalidate>
+      <div class="full form-head">
+        <h2 class="fh">Information</h2>
+        <span class="muted fs12">Signed in as <b><%= (user.name && !user.name.includes('@')) ? user.name : (user.email ? user.email.split('@')[0] : 'Customer') %></b></span>
+      </div>
+      <p class="full sub-fh">Personal Information</p>
+      <label class="full">Full name
+        <input class="field" name="name" required minlength="2" maxlength="80" pattern="[A-Za-z\u00C0-\u024F\u0900-\u097F.'\- ]{2,80}" autocomplete="name" value="<%= user.name && !user.name.includes('@') ? user.name : '' %>" placeholder="Your full name">
+      </label>
+      <label class="full">Phone number
+        <input class="field" name="phone" required minlength="7" maxlength="18" pattern="[0-9+\-() ]{7,18}" autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210">
+      </label>
+
+      <div class="full geo-head">
+        <p class="sub-fh">Shipping Information (Geoapify Verified)</p>
+        <div class="geo-btns">
+          <button type="button" class="btn ghost geo-btn" id="geo-detect-btn">
+            <svg class="z-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+            <span>Detect my location</span>
+          </button>
+          <button type="button" class="btn ghost geo-btn" id="geo-verify-btn">Verify address</button>
+        </div>
+      </div>
+      <div id="geo-status" class="full geo-status" role="status" aria-live="polite" hidden></div>
+
+      <label class="full">Street address
+        <input class="field" name="line1" required minlength="4" maxlength="160" autocomplete="street-address" placeholder="Street, apartment, landmark">
+      </label>
+      <label>City
+        <input class="field" name="city" required minlength="2" maxlength="60" autocomplete="address-level2" placeholder="City">
+      </label>
+      <label>State
+        <input class="field" name="state" required minlength="2" maxlength="60" autocomplete="address-level1" placeholder="State">
+      </label>
+      <label class="full">PIN / Postal code
+        <input class="field" name="pin" required minlength="4" maxlength="10" pattern="[A-Za-z0-9\- ]{4,10}" inputmode="text" autocomplete="postal-code" placeholder="e.g. 110001 or 781001">
+      </label>
+
+      <div class="full chk-sect">
+        <h2 class="fh">Delivery</h2>
+        <div class="chk-opt">
+          <div><b>Tracked Express Delivery</b><span>Arrives in 8–14+ days with live Flipkart/Amazon-style tracking</span></div>
+          <b><%= t.shipping ? inr(t.shipping) : 'Free' %></b>
+        </div>
+      </div>
+      <div class="full chk-sect">
+        <h2 class="fh">Payment</h2>
+        <div class="chk-opt">
+          <% if (cfg.razorpay) { %>
+            <div><b>Online Payment (Razorpay)</b><span>UPI, Cards, Netbanking or Wallets<%= cfg.razorpayTest ? ' (test mode)' : '' %></span></div>
+            <span class="pay-tag">RAZORPAY</span>
+          <% } else if (cfg.stripe) { %>
+            <div><b>Online Payment (Stripe)</b><span>Card, UPI or net banking<%= cfg.stripeTest ? ' (test mode)' : '' %></span></div>
+            <span class="pay-tag">STRIPE</span>
+          <% } else { %>
+            <div><b>Online Payment</b><span>Online payment is temporarily unavailable.</span></div>
+            <span class="pay-tag">OFFLINE</span>
+          <% } %>
+        </div>
+      </div>
+      <p class="notice full policy"><b>Location &amp; rewards:</b> Your shipping address is verified via Geoapify before payment. After placing your order, you earn a random Savana reward coupon (up to ₹50 off).</p>
+      <button class="btn block full" type="submit"<%= payReady ? '' : ' disabled' %>>Pay online · <%= inr(t.total) %></button>
+    </form>
+
+    <aside class="sum">
+      <h2>Shopping Bag (<%= items.reduce(function (n, it) { return n + it.qty; }, 0) %>)</h2>
+      <% items.forEach(function(it){ %><div class="mini"><img src="<%= it.image || ('/media/p/' + it.id + '/1.svg') %>" alt="" width="200" height="250" loading="lazy"><div><b><%= it.name %></b><span><%= it.brand %></span><span>Quantity: <%= it.qty %></span></div><span class="mp"><%= inr(it.price * it.qty) %></span></div><% }) %>
+      <div class="row"><span>Subtotal</span><span><%= inr(t.subtotal) %></span></div>
+      <% if (flatOff) { %><div class="row disc"><span>Flat Bag Discount</span><span>− <%= inr(flatOff) %></span></div><% } %>
+      <% if (cpnOff) { %><div class="row disc"><span>Coupon (<%= t.coupon %> · <%= t.couponPct || 0 %>% off)</span><span>− <%= inr(cpnOff) %></span></div><% } %>
+      <div class="row"><span>Shipping</span><span><%= t.shipping ? inr(t.shipping) : 'Free' %></span></div>
+      <div class="row total"><span>Total:</span><span><%= inr(t.total) %></span></div>
+      <p class="muted fs12 tr-usd">≈ <%= usd(t.total) %> USD</p>
+    </aside>
+  </div>
+</div>
+<%- include('partials/foot') %>

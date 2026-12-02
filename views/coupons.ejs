@@ -1,0 +1,69 @@
+<%- include('partials/head', {nav: 'coupons'}) %>
+<div class="crumbs-bar"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / <a href="/cart">Bag</a> / <span>Savana Coupons</span></p></div></div>
+<div class="wrap sv-page">
+  <div class="sv-banner">
+    <div class="sv-banner-copy">
+      <span class="eyebrow">ETERNALHOUSE × SAVANA REWARDS</span>
+      <h1>MY COUPONS</h1>
+      <p class="muted">Flat <b>₹<%= flatDiscount %> off</b> applies automatically in your shopping bag. Place any paid order to unlock a fresh Savana reward coupon with a random code (&lt; 10 chars) worth up to <b>₹50 off</b>.</p>
+    </div>
+    <div class="sv-banner-actions">
+      <a class="btn" href="/cart">Apply in Bag →</a>
+      <a class="btn ghost" href="/orders">My Orders</a>
+    </div>
+  </div>
+
+  <div id="coupon-feedback" class="cpn-fb mt-s" role="status" aria-live="polite" hidden></div>
+
+  <% if (typeof guest !== 'undefined' && guest) { %>
+    <div class="empty">
+      <h2>Sign in to view your earned coupons</h2>
+      <p class="muted">Coupons are unlocked immediately after placing a paid order on your account.</p>
+      <p class="mt-m"><a class="btn" href="/login?next=%2Fcoupons">Sign in</a> <a class="btn ghost" href="/shop">Browse 1,200+ items</a></p>
+    </div>
+  <% } else if (!coupons || !coupons.length) { %>
+    <div class="empty">
+      <h2>No earned coupons yet</h2>
+      <p class="muted">You automatically save <b>₹50 flat</b> on every bag! Complete an order to earn your first random Savana reward coupon (up to ₹50 off + calculated % off).</p>
+      <p class="mt-m"><a class="btn" href="/shop">Shop collection</a></p>
+    </div>
+  <% } else { %>
+    <div class="sv-grid">
+      <% coupons.forEach(function (c) {
+        const isActive = c.status === 'active';
+        const isApplied = appliedCoupon === c.code;
+        const exp = new Date(c.expires_at).toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      %>
+      <article class="sv-ticket <%= isActive ? (isApplied ? 'is-applied' : 'is-active') : 'is-disabled' %>" data-coupon-card="<%= c.code %>">
+        <div class="sv-t-top">
+          <div class="sv-t-badge">
+            <svg class="z-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 12v8H4v-8"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/></svg>
+            <span><%= c.discount_pct %>% Off</span>
+          </div>
+          <% if (isActive) { %>
+            <span class="sv-t-check <%= isApplied ? 'on' : '' %>" aria-label="<%= isApplied ? 'Applied' : 'Ready to apply' %>"><%= isApplied ? '✓' : '○' %></span>
+          <% } else { %>
+            <span class="sv-t-rej" aria-label="<%= c.status %>">✕ <%= c.status === 'used' ? 'Used' : 'Expired' %></span>
+          <% } %>
+        </div>
+        <div class="sv-t-divider" aria-hidden="true"></div>
+        <div class="sv-t-bot">
+          <p class="sv-t-save">Save <b><%= inr(c.discount_rs) %></b> <span class="muted">(<%= c.discount_pct %>% off order base)</span></p>
+          <p class="sv-t-exp">Valid until <%= exp %> · Capped at ₹50</p>
+          <div class="sv-t-foot">
+            <code class="sv-t-key"><%= c.code %></code>
+            <% if (isActive) { %>
+              <button type="button" class="btn ghost sv-use-btn" data-apply-coupon="<%= c.code %>" data-goto-cart="1">
+                <%= isApplied ? '✓ Applied in Bag' : 'Tap Key to Apply →' %>
+              </button>
+            <% } else { %>
+              <span class="muted fs12"><%= c.status === 'used' ? 'Redeemed' : 'Expired' %></span>
+            <% } %>
+          </div>
+        </div>
+      </article>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+<%- include('partials/foot') %>
