@@ -45,6 +45,9 @@
       <label class="full">PIN / Postal code
         <input class="field" name="pin" required minlength="4" maxlength="10" pattern="[A-Za-z0-9\- ]{4,10}" inputmode="text" autocomplete="postal-code" placeholder="e.g. 110001 or 781001">
       </label>
+      <label class="full">GSTIN (optional — for tax invoice)
+        <input class="field" name="gstin" maxlength="15" pattern="[A-Za-z0-9]{15}" placeholder="Optional 15-character GSTIN (e.g. 24CYDPH8967Q3ZH)">
+      </label>
 
       <div class="full chk-sect">
         <h2 class="fh">Delivery</h2>
@@ -68,7 +71,7 @@
           <% } %>
         </div>
       </div>
-      <p class="notice full policy"><b>Serviceability, Dispatch &amp; Cancellation:</b> PIN code serviceability is verified at checkout before payment (unserviceable PINs cannot place orders). Free cancellation &amp; address updates any time before dispatch; after dispatch, returns &amp; ₹99 RTO freight on 3 failed attempts apply. <a class="link" href="/policies">Shipping &amp; Cancellation Policy</a>.</p>
+      <p class="notice full policy"><b>Serviceability, Dispatch, Cancellation &amp; Privacy:</b> PIN code serviceability is verified at checkout before payment (unserviceable PINs cannot place orders). Free cancellation &amp; address updates before dispatch; 3 failed attempts trigger RTO minus ₹99 freight. Read our <a class="link" href="/policies">Shipping &amp; Cancellation Policy</a> and <a class="link" href="/policies#privacy">Privacy Policy (DPDP Act, 2023)</a>.</p>
       <button class="btn block full" type="submit"<%= payReady ? '' : ' disabled' %>>Pay online · <%= inr(t.total) %></button>
     </form>
 

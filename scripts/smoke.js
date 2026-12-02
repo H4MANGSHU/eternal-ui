@@ -19,6 +19,13 @@ const stub = http.createServer((req, res) => {
   if (u.startsWith('/api/product/')) return j(404, { error: 'Not found' });
   if (u === '/api/wishlist') return j(200, { ctx: ctx(), items: [], count: 0, ids: [] });
   if (u === '/api/cart') return j(200, { ctx: ctx(), items: [], totals: { subtotal: 0, discount: 0, shipping: 0, total: 0, coupon: null, count: 0 }, free: 499 });
+  if (u === '/api/checkout' && req.method === 'GET' && /as=user/.test(req.headers.cookie || '')) {
+    return j(200, {
+      ctx: ctx({ user: { id: 'u1', email: 'himangshugoswami112@gmail.com', name: 'Himangshu', role: 'customer' } }),
+      items: [{ ...P(1), product_id: 1, qty: 1 }],
+      totals: { subtotal: 299, flatDiscount: 50, couponDiscount: 0, discount: 50, shipping: 49, total: 298, coupon: null, count: 1 },
+    });
+  }
   if (u === '/api/orders/EH-TRACK1' && /as=user/.test(req.headers.cookie || '')) {
     const trk = {
       partner: 'Blue Dart Express', forwardId: 'EH0011223344', shipmentId: 'AWB12345678901',
@@ -31,6 +38,28 @@ const stub = http.createServer((req, res) => {
       o: { order_no: 'EH-TRACK1', status: 'processing', subtotal: 299, discount: 50, flat_discount: 50, coupon_discount: 0, shipping: 49, total: 298, created_at: new Date().toISOString(), paid_at: new Date().toISOString(), payment_provider: 'razorpay', geo_verified: true, ship_to: { name: 'Himangshu', line1: 'GS Road', city: 'Guwahati', state: 'Assam', pin: '781001', phone: '9876543210' } },
       items: [{ product_id: 1, slug: 'p-1', name: 'Piece 1', brand: 'Maison', price_inr: 299, qty: 1 }],
       tracking: trk, earnedCoupon: null, customerOrderCount: 1,
+    });
+  }
+  if (u === '/api/orders/EH-FAIL4' && /as=user/.test(req.headers.cookie || '')) {
+    const trkFail = {
+      partner: 'Delhivery Surface', forwardId: 'EH0011229999', shipmentId: 'AWB99887766554',
+      totalDays: 12, dispatchDays: 1, originHub: 'Bhandup West Mumbai Hub (400078)', destinationCity: 'Mumbai',
+      expectedDelivery: new Date(Date.now() - 2 * 864e5).toISOString(), headline: 'Failed to deliver — User did not pick up the phone',
+      failed: true, failReason: 'User did not pick up the phone', attemptState: 'failed', attemptNumber: 4,
+      stages: [
+        { step: 1, label: 'Order Confirmed', note: 'Confirmed', date: new Date().toISOString(), done: true, current: false },
+        { step: 2, label: 'Quality Checked & Packed', note: 'Packed', date: new Date().toISOString(), done: true, current: false },
+        { step: 3, label: 'Dispatched from Hub', note: 'Dispatched', date: new Date().toISOString(), done: true, current: false },
+        { step: 4, label: 'In Transit', note: 'Transit', date: new Date().toISOString(), done: true, current: false },
+        { step: 5, label: 'Attempt to Delivery', note: '4 attempts done', date: new Date().toISOString(), done: true, current: false },
+        { step: 6, label: 'Failed to Deliver', note: 'Reason: User did not pick up the phone', date: new Date().toISOString(), done: false, failed: true, current: true },
+      ],
+    };
+    return j(200, {
+      ctx: ctx({ user: { id: 'u1', email: 'himangshugoswami112@gmail.com', name: 'Himangshu', role: 'customer' } }),
+      o: { order_no: 'EH-FAIL4', status: 'shipped', subtotal: 299, discount: 50, flat_discount: 50, coupon_discount: 0, shipping: 49, total: 298, created_at: new Date().toISOString(), paid_at: new Date().toISOString(), payment_provider: 'razorpay', geo_verified: true, ship_to: { name: 'Himangshu', line1: 'LBS Marg', city: 'Mumbai', state: 'Maharashtra', pin: '400078', phone: '9876543210', gstin: '24CYDPH8967Q3ZH' } },
+      items: [{ product_id: 1, slug: 'p-1', name: 'Piece 1', brand: 'Maison', price_inr: 299, qty: 1 }],
+      tracking: trkFail, earnedCoupon: null, customerOrderCount: 1,
     });
   }
   if (u === '/api/checkout' || u === '/api/orders' || u.startsWith('/api/orders/')) return j(401, { error: 'Please sign in' });
@@ -46,9 +75,15 @@ const stub = http.createServer((req, res) => {
   try {
     for (const p of ['/', '/shop', '/shop?cat=Footwear&sort=price_asc', '/product/p-1', '/saved', '/cart', '/login', '/policies']) { const r = await get(p); ok(`GET ${p} → 200`, r.status === 200 && /<html/.test(await r.text())); }
     const polHtml = await (await get('/policies')).text();
-    ok('policies & footer expose Mumbai office, GSTIN, CIN & Flat ₹49 shipping above ₹499 rule',
+    ok('policies & footer expose Mumbai office, GSTIN, CIN, DPDP Act 2023 privacy & Flat ₹49 shipping rule',
       /24CYDPH8967Q3ZH/.test(polHtml) && /U52100MH2019PTC123456/.test(polHtml) && /402, Sunrise Industrial Estate/.test(polHtml)
-      && /Flat ₹49/.test(polHtml) && /Free cancellation/.test(polHtml));
+      && /Flat ₹49/.test(polHtml) && /Free cancellation/.test(polHtml) && /DPDP Act, 2023/.test(polHtml) && /eternalhouse66@gmail\.com/.test(polHtml) && /Meta pixel/.test(polHtml));
+    const failRes = await get('/orders/EH-FAIL4', { headers: { cookie: 'as=user' } });
+    const failHtml = await failRes.text();
+    ok('order tracking renders Attempt to Delivery, Failed to Deliver reason & buyer GSTIN when failed after Day 4',
+      failRes.status === 200 && /Attempt to Delivery/.test(failHtml) && /Failed to Deliver/.test(failHtml) && /User did not pick up the phone/.test(failHtml) && /24CYDPH8967Q3ZH/.test(failHtml));
+    const chkHtml = await (await get('/checkout', { headers: { cookie: 'as=user' } })).text();
+    ok('checkout page includes optional GSTIN input and privacy policy link', /name="gstin"/.test(chkHtml) && /DPDP Act, 2023/.test(chkHtml));
     const pdpHtml = await (await get('/product/p-1')).text();
     ok('product page converts ₹299 to exact USD ($3.23 @ 92.5) instead of inflated static price_usd', pdpHtml.includes('$3.23') && !pdpHtml.includes('$30.00'));
     const trkRes = await get('/orders/EH-TRACK1', { headers: { cookie: 'as=user' } });

@@ -857,6 +857,14 @@
       toast('Complete valid shipping address details', { error: true });
       return;
     }
+    if (body.gstin) {
+      body.gstin = body.gstin.replace(/\s+/g, '').toUpperCase();
+      if (!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(body.gstin)) {
+        toast('Enter a valid 15-character GSTIN or leave it blank', { error: true });
+        $('[name="gstin"]', chk).focus();
+        return;
+      }
+    }
 
     var btn = $('button[type=submit]', chk);
     if (btn.disabled) return; btn.disabled = true; btn.setAttribute('data-label', btn.textContent); btn.textContent = 'Verifying location & order…';

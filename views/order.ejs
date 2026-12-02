@@ -19,6 +19,10 @@
           Awaiting payment confirmation. <a class="link" href="/checkout">Complete payment</a>
         <% } else if (o.status === 'cancelled') { %>
           Order cancelled.
+        <% } else if (tracking && tracking.failed) { %>
+          <span class="trk-fail-msg">Failed to deliver — Reason: <b><%= tracking.failReason || 'User did not pick up the phone' %></b></span>
+        <% } else if (tracking && tracking.attemptState === 'reattempt') { %>
+          Order status: <b>Attempt to Delivery</b> · Delhivery couldn't reach you today. Reattempt scheduled tomorrow, 11–2.
         <% } else { %>
           Thank you. Your order status: <b><%= tracking ? tracking.headline : 'Confirmed' %></b><% if (tracking) { %> · Estimated delivery in <b><%= tracking.totalDays %> days</b> (by <b><%= fd(tracking.expectedDelivery) %></b>)<% } %>.
         <% } %>
@@ -101,16 +105,25 @@
     </div>
     <ol class="fk-steps">
       <% tracking.stages.forEach(function (st) { %>
-      <li class="<%= st.done ? 'done' : '' %> <%= st.current ? 'cur' : '' %>">
-        <span class="fk-dot"><%= st.done ? '✓' : st.step %></span>
+      <li class="<%= st.done ? 'done' : '' %> <%= st.failed ? 'failed' : '' %> <%= st.current ? 'cur' : '' %>">
+        <span class="fk-dot"><%= st.failed ? '✕' : (st.done ? '✓' : st.step) %></span>
         <div class="fk-lbl">
           <b><%= st.label %></b>
-          <span><%= st.done ? '' : 'Expected ' %><%= fd(st.date) %></span>
+          <span><%= (st.done || st.failed) ? '' : 'Expected ' %><%= fd(st.date) %></span>
           <small><%= st.note %></small>
         </div>
       </li>
       <% }) %>
     </ol>
+    <% if (tracking.failed) { %>
+      <div class="trk-fail-banner" role="alert">
+        <b>Failed to Deliver</b> — Reason: <%= tracking.failReason || 'User did not pick up the phone' %> (no response after 4 days of Delhivery reattempt reminders).
+      </div>
+    <% } else if (tracking.attemptState === 'reattempt') { %>
+      <div class="trk-att-banner" role="status">
+        <b>Attempt to Delivery (Day <%= tracking.attemptNumber || 1 %> of 4)</b> — Delhivery tried today and couldn't reach you. Reattempt scheduled tomorrow, 11–2 (daily alerts 9 AM–2 PM IST up to Day 4).
+      </div>
+    <% } %>
   </section>
   <% } %>
 
@@ -191,6 +204,7 @@
       <h3>Shipping Address</h3>
       <p><b><%= o.ship_to.name %></b></p>
       <p class="muted"><%= o.ship_to.line1 %>, <%= o.ship_to.city %>, <%= o.ship_to.state %> <%= o.ship_to.pin %></p>
+      <% if (o.ship_to.gstin) { %><p class="muted">GSTIN: <b><%= o.ship_to.gstin %></b></p><% } %>
       <p class="geo-tag"><%= o.geo_verified ? '✓ Verified via Geoapify' : 'Delivered address on file' %></p>
     </div>
     <div class="trk-mini-card">
