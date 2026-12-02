@@ -99,7 +99,7 @@ const stub = http.createServer((req, res) => {
     const co = await get('/checkout'); ok('/checkout while signed out → /login?next=', co.status === 302 && co.headers.get('location') === '/login?next=%2Fcheckout');
     const lgHtml = await (await get('/login')).text();
     ok('login page includes Manual Signup tab (username, email, phone, password), Google login & Email OTP reset',
-      /data-auth-tab="signup"/.test(lgHtml) && /name="username"/.test(lgHtml) && /name="phone"/.test(lgHtml)
+      /data-auth-tab="signup"/.test(lgHtml) && /name="username"/.test(lgHtml) && /placeholder="e\.g\. xyz"/.test(lgHtml) && !/himangshu_99/i.test(lgHtml) && /name="phone"/.test(lgHtml)
       && /name="otp"/.test(lgHtml) && /name="newPassword"/.test(lgHtml) && /name="confirmPassword"/.test(lgHtml));
     const suHtml = await (await get('/login?mode=signup')).text();
     ok('/login?mode=signup activates Create Account tab cleanly', /data-auth-tab="signup"[^>]*aria-selected="true"/.test(suHtml));
