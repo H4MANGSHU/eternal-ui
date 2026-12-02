@@ -1,47 +1,88 @@
 <%- include('partials/head', {nav: ''}) %>
+<% const isSignup = typeof signupMode !== 'undefined' && signupMode; %>
 <div class="crumbs-bar"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / <span>Account</span></p></div></div>
-<div class="wrap"><div class="auth" data-reveal="scale">
+<div class="wrap"><div class="auth" data-reveal="scale" data-auth-root>
   <p class="eyebrow">01 / Account access</p>
-  <h1>Welcome back</h1><p class="muted">Sign in to save your bag, track orders and check out.</p>
+  <h1 data-auth-heading><%= isSignup ? 'Create your account' : 'Welcome back' %></h1>
+  <p class="muted" data-auth-sub><%= isSignup ? 'Join EternalHouse to unlock member perks, coupons, and live order tracking.' : 'Sign in or create an account to save your bag, track orders and check out.' %></p>
+
   <% if (error) { %><div class="alert" role="alert"><%= error %></div><% } %>
-  <% if (cfg.googleConfigured) { %>
-  <a class="gbtn" href="/auth/google?next=<%= encodeURIComponent(next) %>">
-    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.5-4.1 7-10.2 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
-    Continue with Google</a>
-  <% } else if (cfg.isProd) { %><p class="muted fs12">Google sign-in is temporarily unavailable.</p><% } else { %><div class="alert" role="alert">Google sign-in is off: set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in backend/.env, then restart.</div><% } %>
 
-  <div class="auth-sep"><span>or sign in with password</span></div>
-  <form method="post" action="/auth/login" class="pw-stack" autocomplete="on">
-    <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="next" value="<%= next %>">
-    <label class="lbl-txt" for="login-email">Email</label>
-    <input class="field" id="login-email" name="email" type="email" value="<%= typeof resetEmail !== 'undefined' ? resetEmail : '' %>" placeholder="you@example.com" autocomplete="email" required maxlength="120">
-    <label class="lbl-txt" for="login-pw">Password</label>
-    <input class="field" id="login-pw" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required maxlength="200">
-    <button class="btn block" type="submit">Sign in</button>
-  </form>
+  <div class="auth-tabs" role="tablist" aria-label="Account access mode" data-auth-tabs>
+    <button type="button" role="tab" class="auth-tab<%= isSignup ? '' : ' on' %>" data-auth-tab="login" aria-selected="<%= isSignup ? 'false' : 'true' %>">Sign In</button>
+    <button type="button" role="tab" class="auth-tab<%= isSignup ? ' on' : '' %>" data-auth-tab="signup" aria-selected="<%= isSignup ? 'true' : 'false' %>">Create Account</button>
+  </div>
 
-  <div class="otp-box" data-otp-flow>
-    <button type="button" class="link-btn" data-otp-toggle aria-expanded="<%= typeof resetMode !== 'undefined' && resetMode ? 'true' : 'false' %>">
-      Change or set password via 6-digit email OTP
-    </button>
-    <div class="otp-panel" data-otp-panel<%= (typeof resetMode !== 'undefined' && resetMode) ? '' : ' hidden' %>>
-      <p class="muted fs12">Already signed up? Enter your email to receive a 6-digit verification code.</p>
-      <div class="otp-status" data-otp-msg role="status" aria-live="polite" hidden></div>
-      <form class="pw-stack" data-otp-request novalidate>
-        <label class="lbl-txt" for="otp-email">Registered Email</label>
-        <input class="field" id="otp-email" name="email" type="email" value="<%= typeof resetEmail !== 'undefined' ? resetEmail : '' %>" placeholder="you@example.com" required maxlength="120">
-        <button class="btn ghost block" type="submit" data-otp-send-btn>Send 6-Digit OTP</button>
-      </form>
-      <form class="pw-stack mt-s" data-otp-reset hidden novalidate>
-        <label class="lbl-txt" for="otp-code">6-Digit OTP Code</label>
-        <input class="field otp-code" id="otp-code" name="otp" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required autocomplete="one-time-code">
-        <label class="lbl-txt" for="otp-npw">New Password <span class="muted">(min 8 chars)</span></label>
-        <input class="field" id="otp-npw" name="newPassword" type="password" minlength="8" maxlength="200" placeholder="Enter new password" required autocomplete="new-password">
-        <label class="lbl-txt" for="otp-cpw">Confirm New Password</label>
-        <input class="field" id="otp-cpw" name="confirmPassword" type="password" minlength="8" maxlength="200" placeholder="Re-enter new password" required autocomplete="new-password">
-        <button class="btn block" type="submit" data-otp-save-btn>Change Password</button>
-      </form>
+  <div data-auth-panel="login"<%= isSignup ? ' hidden' : '' %>>
+    <% if (cfg.googleConfigured) { %>
+    <a class="gbtn" href="/auth/google?next=<%= encodeURIComponent(next) %>">
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.5-4.1 7-10.2 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+      Continue with Google</a>
+    <% } else if (cfg.isProd) { %><p class="muted fs12">Google sign-in is temporarily unavailable.</p><% } else { %><div class="alert" role="alert">Google sign-in is off: set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in backend/.env, then restart.</div><% } %>
+
+    <div class="auth-sep"><span>or sign in with password</span></div>
+    <form method="post" action="/auth/login" class="pw-stack" autocomplete="on">
+      <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="next" value="<%= next %>">
+      <label class="lbl-txt" for="login-email">Email or Username</label>
+      <input class="field" id="login-email" name="email" type="text" value="<%= typeof resetEmail !== 'undefined' ? resetEmail : '' %>" placeholder="you@example.com or username" autocomplete="username" required maxlength="120">
+      <label class="lbl-txt" for="login-pw">Password</label>
+      <input class="field" id="login-pw" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required maxlength="200">
+      <button class="btn block" type="submit">Sign in</button>
+    </form>
+
+    <div class="otp-box" data-otp-flow>
+      <button type="button" class="link-btn" data-otp-toggle aria-expanded="<%= typeof resetMode !== 'undefined' && resetMode ? 'true' : 'false' %>">
+        Change or set password via 6-digit email OTP
+      </button>
+      <div class="otp-panel" data-otp-panel<%= (typeof resetMode !== 'undefined' && resetMode) ? '' : ' hidden' %>>
+        <p class="muted fs12">Already signed up? Enter your email to receive a 6-digit verification code.</p>
+        <div class="otp-status" data-otp-msg role="status" aria-live="polite" hidden></div>
+        <form class="pw-stack" data-otp-request novalidate>
+          <label class="lbl-txt" for="otp-email">Registered Email</label>
+          <input class="field" id="otp-email" name="email" type="email" value="<%= typeof resetEmail !== 'undefined' ? resetEmail : '' %>" placeholder="you@example.com" required maxlength="120">
+          <button class="btn ghost block" type="submit" data-otp-send-btn>Send 6-Digit OTP</button>
+        </form>
+        <form class="pw-stack mt-s" data-otp-reset hidden novalidate>
+          <label class="lbl-txt" for="otp-code">6-Digit OTP Code</label>
+          <input class="field otp-code" id="otp-code" name="otp" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required autocomplete="one-time-code">
+          <label class="lbl-txt" for="otp-npw">New Password <span class="muted">(min 8 chars)</span></label>
+          <input class="field" id="otp-npw" name="newPassword" type="password" minlength="8" maxlength="200" placeholder="Enter new password" required autocomplete="new-password">
+          <label class="lbl-txt" for="otp-cpw">Confirm New Password</label>
+          <input class="field" id="otp-cpw" name="confirmPassword" type="password" minlength="8" maxlength="200" placeholder="Re-enter new password" required autocomplete="new-password">
+          <button class="btn block" type="submit" data-otp-save-btn>Change Password</button>
+        </form>
+      </div>
     </div>
+  </div>
+
+  <div data-auth-panel="signup"<%= isSignup ? '' : ' hidden' %>>
+    <div class="otp-status" data-signup-msg role="status" aria-live="polite" hidden></div>
+    <form class="pw-stack" data-signup-form data-next="<%= next %>" novalidate>
+      <label class="lbl-txt" for="su-username">Username</label>
+      <input class="field" id="su-username" name="username" type="text" required minlength="3" maxlength="30" placeholder="e.g. himangshu_99" autocomplete="username">
+      <span class="field-hint">3–30 characters using letters, numbers, dots, underscores, or hyphens.</span>
+
+      <label class="lbl-txt" for="su-email">Email Address</label>
+      <input class="field" id="su-email" name="email" type="email" required maxlength="120" placeholder="you@example.com" autocomplete="email">
+
+      <label class="lbl-txt" for="su-phone">Phone Number</label>
+      <input class="field" id="su-phone" name="phone" type="tel" required minlength="10" maxlength="18" inputmode="tel" placeholder="+91 98765 43210" autocomplete="tel">
+
+      <label class="lbl-txt" for="su-pw">Password</label>
+      <input class="field" id="su-pw" name="password" type="password" required minlength="8" maxlength="200" placeholder="Min 8 chars (letters + numbers)" autocomplete="new-password">
+
+      <label class="lbl-txt" for="su-cpw">Confirm Password</label>
+      <input class="field" id="su-cpw" name="confirmPassword" type="password" required minlength="8" maxlength="200" placeholder="Re-enter password" autocomplete="new-password">
+
+      <button class="btn block" type="submit" data-signup-btn>Create Account</button>
+    </form>
+
+    <% if (cfg.googleConfigured) { %>
+    <div class="auth-sep"><span>or instant sign up</span></div>
+    <a class="gbtn" href="/auth/google?next=<%= encodeURIComponent(next) %>">
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.5-4.1 7-10.2 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+      Sign up with Google</a>
+    <% } %>
   </div>
 </div></div>
 <%- include('partials/foot') %>

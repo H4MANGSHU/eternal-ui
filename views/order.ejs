@@ -22,9 +22,9 @@
         <% } else if (tracking && tracking.failed) { %>
           <span class="trk-fail-msg">Failed to deliver — Reason: <b><%= tracking.failReason || 'User did not pick up the phone' %></b></span>
         <% } else if (tracking && tracking.attemptState === 'reattempt') { %>
-          Order status: <b>Attempt to Delivery</b> · Delhivery couldn't reach you today. Reattempt scheduled tomorrow, 11–2.
+          Order status: <b>Attempt to Delivery</b> · Delhivery couldn't reach you today. Automatically rescheduled for next day: <b><%= tracking.nextAttemptTime || tracking.expectedDeliveryTime || 'Before 7–8 PM' %></b> <span class="muted">(estimated, not exact · rescheduling unavailable)</span>.
         <% } else { %>
-          Thank you. Your order status: <b><%= tracking ? tracking.headline : 'Confirmed' %></b><% if (tracking) { %> · Estimated delivery in <b><%= tracking.totalDays %> days</b> (by <b><%= fd(tracking.expectedDelivery) %></b>)<% } %>.
+          Thank you. Your order status: <b><%= tracking ? tracking.headline : 'Confirmed' %></b><% if (tracking) { %> · Expected delivery: <b><%= fd(tracking.expectedDelivery) %></b>, <b><%= tracking.expectedDeliveryTime || 'Before 7–8 PM' %></b> <span class="muted">(estimated, not exact)</span><% } %>.
         <% } %>
       </p>
     </div>
@@ -101,7 +101,7 @@
       <span>Courier: <b><%= tracking.partner %></b></span>
       <span>AWB: <b><%= tracking.shipmentId %></b></span>
       <span>Route: <b><%= tracking.originHub %> → <%= tracking.destinationCity %></b></span>
-      <span>Delivery Window: <b><%= tracking.totalDays %> days</b> (ETA <%= fd(tracking.expectedDelivery) %>)</span>
+      <span>Expected Delivery Time: <b><%= tracking.totalDays %> days · <%= tracking.expectedDeliveryTime || 'Before 7–8 PM IST' %></b> <small>(estimated, not exact)</small></span>
     </div>
     <ol class="fk-steps">
       <% tracking.stages.forEach(function (st) { %>
@@ -121,7 +121,11 @@
       </div>
     <% } else if (tracking.attemptState === 'reattempt') { %>
       <div class="trk-att-banner" role="status">
-        <b>Attempt to Delivery (Day <%= tracking.attemptNumber || 1 %> of 4)</b> — Delhivery tried today and couldn't reach you. Reattempt scheduled tomorrow, 11–2 (daily alerts 9 AM–2 PM IST up to Day 4).
+        <b>Attempt to Delivery (Day <%= tracking.attemptNumber || 1 %> of 4)</b> — Delhivery couldn't reach you today. Automatically rescheduled for next day: <b><%= tracking.nextAttemptTime || tracking.expectedDeliveryTime || 'Before 7–8 PM' %></b> (approximate time, not exact — customer rescheduling is not available).
+      </div>
+    <% } else { %>
+      <div class="trk-est-banner" role="note">
+        <b>Expected Delivery Time (<%= tracking.expectedDeliveryTime || 'Before 7–8 PM IST' %>):</b> Estimated delivery timing only — <b>not an exact delivery time</b>. Customers cannot manually reschedule deliveries; any missed attempt automatically reattempts the next day at a random time before 7–8 PM (up to Day 4).
       </div>
     <% } %>
   </section>

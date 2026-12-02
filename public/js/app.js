@@ -1264,4 +1264,105 @@
       });
     }
   });
+
+  /* Manual user signup & Sign In / Create Account tabs on /login */
+  $$('[data-auth-root]').forEach(function (root) {
+    var tabs = $$('[data-auth-tab]', root);
+    var panels = $$('[data-auth-panel]', root);
+    var hEl = $('[data-auth-heading]', root);
+    var sEl = $('[data-auth-sub]', root);
+
+    function activateTab(mode) {
+      tabs.forEach(function (t) {
+        var on = t.getAttribute('data-auth-tab') === mode;
+        t.classList.toggle('on', on);
+        t.setAttribute('aria-selected', String(on));
+      });
+      panels.forEach(function (p) {
+        p.hidden = p.getAttribute('data-auth-panel') !== mode;
+      });
+      if (hEl) hEl.textContent = mode === 'signup' ? 'Create your account' : 'Welcome back';
+      if (sEl) sEl.textContent = mode === 'signup'
+        ? 'Join EternalHouse to unlock member perks, coupons, and live order tracking.'
+        : 'Sign in or create an account to save your bag, track orders and check out.';
+    }
+
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        activateTab(t.getAttribute('data-auth-tab'));
+      });
+    });
+
+    var suForm = $('[data-signup-form]', root);
+    var suMsg = $('[data-signup-msg]', root);
+    var suBtn = $('[data-signup-btn]', root);
+    function showSuMsg(txt, err) {
+      if (!suMsg) return;
+      suMsg.textContent = txt;
+      suMsg.classList.toggle('err', !!err);
+      suMsg.hidden = false;
+    }
+
+    if (suForm) {
+      suForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var username = String((suForm.elements.username && suForm.elements.username.value) || '').trim().replace(/\s+/g, ' ');
+        var email = String((suForm.elements.email && suForm.elements.email.value) || '').trim();
+        var phone = String((suForm.elements.phone && suForm.elements.phone.value) || '').trim().replace(/\s+/g, ' ');
+        var phoneDigits = phone.replace(/\D/g, '');
+        var password = String((suForm.elements.password && suForm.elements.password.value) || '');
+        var confirmPassword = String((suForm.elements.confirmPassword && suForm.elements.confirmPassword.value) || '');
+        var nextUrl = suForm.getAttribute('data-next') || '/';
+
+        var failField = function (msg, fieldName) {
+          showSuMsg(msg, true);
+          toast(msg, { error: true });
+          if (suForm.elements[fieldName] && suForm.elements[fieldName].focus) suForm.elements[fieldName].focus();
+        };
+
+        if (username.length < 3 || username.length > 30 || !/^[A-Za-z0-9][A-Za-z0-9._\- ]{1,28}[A-Za-z0-9]$/.test(username)) {
+          return failField('Username must be 3–30 chars (letters, numbers, dots, underscores, hyphens).', 'username');
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+          return failField('Please enter a valid email address.', 'email');
+        }
+        if (!/^[0-9+\-() ]{10,18}$/.test(phone) || phoneDigits.length < 10 || phoneDigits.length > 15 || /^(\d)\1{6,}$/.test(phoneDigits)) {
+          return failField('Enter a valid 10–15 digit phone number.', 'phone');
+        }
+        if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+          return failField('Password must be at least 8 characters with letters and numbers.', 'password');
+        }
+        if (password !== confirmPassword) {
+          return failField('Password and confirm password do not match.', 'confirmPassword');
+        }
+
+        var prevTxt = suBtn ? suBtn.textContent : '';
+        if (suBtn) { suBtn.disabled = true; suBtn.textContent = 'Creating account…'; }
+        api('/auth/signup', {
+          username: username,
+          email: email,
+          phone: phone,
+          password: password,
+          confirmPassword: confirmPassword,
+          next: nextUrl,
+        }).then(function (r) {
+          var okTxt = r.message || ('Welcome to EternalHouse, ' + username + '!');
+          showSuMsg(okTxt, false);
+          if (suBtn) { suBtn.disabled = false; suBtn.textContent = prevTxt || 'Create Account'; }
+          showResultPopup({
+            ok: true,
+            title: 'Welcome, ' + ((r.user && r.user.name) || username),
+            msg: okTxt,
+            btnText: 'Start Shopping →',
+            onDone: function () { location.href = r.next || nextUrl || '/'; },
+          });
+        }).catch(function (er) {
+          var errTxt = er.message || 'Could not create account. Please check your details.';
+          showSuMsg(errTxt, true);
+          if (suBtn) { suBtn.disabled = false; suBtn.textContent = prevTxt || 'Create Account'; }
+          showResultPopup({ ok: false, title: 'Signup Failed', msg: errTxt });
+        });
+      });
+    }
+  });
 })();

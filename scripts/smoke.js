@@ -88,8 +88,8 @@ const stub = http.createServer((req, res) => {
     ok('product page converts ₹299 to exact USD ($3.23 @ 92.5) instead of inflated static price_usd', pdpHtml.includes('$3.23') && !pdpHtml.includes('$30.00'));
     const trkRes = await get('/orders/EH-TRACK1', { headers: { cookie: 'as=user' } });
     const trkHtml = await trkRes.text();
-    ok('order tracking page /orders/:no renders live AWB, 12-day window, Flat ₹49 shipping & USD toggle',
-      trkRes.status === 200 && /EH-TRACK1/.test(trkHtml) && /AWB12345678901/.test(trkHtml) && /12 days/.test(trkHtml) && trkHtml.includes('$3.23'));
+    ok('order tracking page /orders/:no renders live AWB, 12-day window, expected time (not exact), Flat ₹49 shipping & USD toggle',
+      trkRes.status === 200 && /EH-TRACK1/.test(trkHtml) && /AWB12345678901/.test(trkHtml) && /12 days/.test(trkHtml) && /not an exact delivery time/i.test(trkHtml) && /cannot manually reschedule/i.test(trkHtml) && trkHtml.includes('$3.23'));
     const home = await get('/'); const html = await home.text();
     ok('home renders stub products with local 3D shoe runtime and without Archive or Trial section', /Piece 1/.test(html) && /Style/.test(html) && !/From the archive/i.test(html) && !/href="\/lookbook"/.test(html) && !/id="trial-studio"/i.test(html) && !/href="\/trial"/.test(html) && !/studio3d\.js/i.test(html) && /shoe-float3d\.js/.test(html) && /\/js\/three\.min\.js/.test(html));
     ok('removed /trial and /lookbook routes return 404', (await get('/trial')).status === 404 && (await get('/lookbook')).status === 404);
@@ -98,7 +98,11 @@ const stub = http.createServer((req, res) => {
     ok('unknown product → 404 page', (await get('/product/zzz')).status === 404);
     const co = await get('/checkout'); ok('/checkout while signed out → /login?next=', co.status === 302 && co.headers.get('location') === '/login?next=%2Fcheckout');
     const lgHtml = await (await get('/login')).text();
-    ok('login page includes Email OTP password change with 6-digit OTP, new & confirm password fields', /name="otp"/.test(lgHtml) && /name="newPassword"/.test(lgHtml) && /name="confirmPassword"/.test(lgHtml) && /Send 6-Digit OTP/.test(lgHtml));
+    ok('login page includes Manual Signup tab (username, email, phone, password), Google login & Email OTP reset',
+      /data-auth-tab="signup"/.test(lgHtml) && /name="username"/.test(lgHtml) && /name="phone"/.test(lgHtml)
+      && /name="otp"/.test(lgHtml) && /name="newPassword"/.test(lgHtml) && /name="confirmPassword"/.test(lgHtml));
+    const suHtml = await (await get('/login?mode=signup')).text();
+    ok('/login?mode=signup activates Create Account tab cleanly', /data-auth-tab="signup"[^>]*aria-selected="true"/.test(suHtml));
     ok('login page has no Developer notes box', !/Developer notes/i.test(lgHtml));
     const acctAnon = await get('/account');
     ok('/account while signed out → /login?next=%2Faccount', acctAnon.status === 302 && acctAnon.headers.get('location') === '/login?next=%2Faccount');

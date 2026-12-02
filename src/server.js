@@ -260,8 +260,9 @@ app.get('/login', wrap(async (req, res) => {
     invalid_request: 'Google could not start the sign-in. Please try again.', redirect_uri_mismatch: 'Google sign-in is misconfigured (redirect URI mismatch).',
     badcreds: 'Incorrect email or password.', locked: 'Too many attempts. Please wait a few minutes.', pw_not_configured: 'Password sign-in is not set up.' };
   const resetMode = req.query.mode === 'reset';
+  const signupMode = req.query.mode === 'signup';
   const resetEmail = String(req.query.email || '').trim().slice(0, 120);
-  view(res, 'login', d.ctx, { title: 'Sign in — EternalHouse', next: safeNext(req.query.next), error: errs[req.query.e] || (req.query.e ? 'Sign-in error.' : ''), resetMode, resetEmail });
+  view(res, 'login', d.ctx, { title: signupMode ? 'Create Account — EternalHouse' : 'Sign in — EternalHouse', next: safeNext(req.query.next), error: errs[req.query.e] || (req.query.e ? 'Sign-in error.' : ''), resetMode, signupMode, resetEmail });
 }));
 
 app.use(wrap(async (req, res) => {

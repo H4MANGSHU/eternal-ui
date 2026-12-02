@@ -18,7 +18,7 @@
         <input class="field" name="name" required minlength="2" maxlength="80" pattern="[A-Za-z\u00C0-\u024F\u0900-\u097F.'\- ]{2,80}" autocomplete="name" value="<%= user.name && !user.name.includes('@') ? user.name : '' %>" placeholder="Your full name">
       </label>
       <label class="full">Phone number
-        <input class="field" name="phone" required minlength="7" maxlength="18" pattern="[0-9+\-() ]{7,18}" autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210">
+        <input class="field" name="phone" required minlength="7" maxlength="18" pattern="[0-9+\-() ]{7,18}" autocomplete="tel" inputmode="tel" value="<%= user.phone || '' %>" placeholder="+91 98765 43210">
       </label>
 
       <div class="full geo-head">
